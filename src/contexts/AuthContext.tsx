@@ -93,7 +93,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   if (loading) {
-    return null; // Or a loading spinner
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="h-16 w-16 rounded-lg bg-primary flex items-center justify-center mb-4 mx-auto animate-pulse">
+            <span className="text-primary-foreground font-bold text-2xl">CS</span>
+          </div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
