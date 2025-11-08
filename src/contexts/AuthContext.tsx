@@ -11,7 +11,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch user profile data
+    let mounted = true;
+
     const fetchUserProfile = async (userId: string) => {
       try {
         const { data: profile, error } = await supabase
@@ -19,6 +20,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .select('*, user_roles(role)')
           .eq('id', userId)
           .maybeSingle();
+
+        if (!mounted) return;
 
         if (error) {
           console.error('Profile fetch error:', error);
@@ -35,18 +38,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             role: profile.user_roles?.[0]?.role as UserRole || 'patient',
           });
         } else {
-          console.warn('No profile found for user:', userId);
           setUser(null);
         }
-        setLoading(false);
       } catch (error) {
         console.error('Profile fetch error:', error);
         setUser(null);
-        setLoading(false);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 
-    // Check for existing session
+    // Check existing session first
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         fetchUserProfile(session.user.id);
@@ -55,11 +59,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    // Set up auth state listener
+    // Set up auth listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
-        
         if (session?.user) {
           fetchUserProfile(session.user.id);
         } else {
@@ -70,6 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
 
     return () => {
+      mounted = false;
       subscription.unsubscribe();
     };
   }, []);
