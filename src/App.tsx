@@ -21,6 +21,8 @@ import CareTeam from "./pages/patient/CareTeam";
 import UserManagement from "./pages/UserManagement";
 import VitalsMonitoring from "./pages/VitalsMonitoring";
 import Messages from "./pages/Messages";
+import Patients from "./pages/Patients";
+import PatientProfile from "./pages/PatientProfile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -145,6 +147,22 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Messages />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patients"
+              element={
+                <ProtectedRoute>
+                  <Patients />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patients/:patientId"
+              element={
+                <ProtectedRoute>
+                  <PatientProfile />
                 </ProtectedRoute>
               }
             />
