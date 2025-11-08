@@ -34,38 +34,89 @@ const getWeekDates = (baseDate: Date = new Date()) => {
   });
 };
 
+const getMonthDates = (baseDate: Date = new Date()) => {
+  const year = baseDate.getFullYear();
+  const month = baseDate.getMonth();
+  
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  
+  const startDay = firstDay.getDay();
+  const startDate = new Date(firstDay);
+  startDate.setDate(firstDay.getDate() - (startDay === 0 ? 6 : startDay - 1));
+  
+  const weeks: Date[][] = [];
+  let currentDate = new Date(startDate);
+  
+  for (let week = 0; week < 6; week++) {
+    const weekDates: Date[] = [];
+    for (let day = 0; day < 7; day++) {
+      weekDates.push(new Date(currentDate));
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    weeks.push(weekDates);
+    
+    if (currentDate > lastDay && currentDate.getDate() > 7) break;
+  }
+  
+  return weeks;
+};
+
 export default function Schedule() {
   const [viewMode, setViewMode] = useState<ViewMode>('week');
   const [displayMode, setDisplayMode] = useState<DisplayMode>('calendar');
-  const [currentWeek, setCurrentWeek] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<Visit | null>(null);
   const [selectedCaregiverId, setSelectedCaregiverId] = useState<string | null>(null);
   const [visits, setVisits] = useState<Visit[]>(mockVisits);
 
-  const weekDates = getWeekDates(currentWeek);
+  const weekDates = getWeekDates(currentDate);
+  const monthWeeks = getMonthDates(currentDate);
+  const dayDate = currentDate;
 
-  const handlePrevWeek = () => {
-    const newDate = new Date(currentWeek);
-    newDate.setDate(newDate.getDate() - 7);
-    setCurrentWeek(newDate);
+  const handlePrev = () => {
+    const newDate = new Date(currentDate);
+    if (viewMode === 'day') {
+      newDate.setDate(newDate.getDate() - 1);
+    } else if (viewMode === 'week') {
+      newDate.setDate(newDate.getDate() - 7);
+    } else {
+      newDate.setMonth(newDate.getMonth() - 1);
+    }
+    setCurrentDate(newDate);
   };
 
-  const handleNextWeek = () => {
-    const newDate = new Date(currentWeek);
-    newDate.setDate(newDate.getDate() + 7);
-    setCurrentWeek(newDate);
+  const handleNext = () => {
+    const newDate = new Date(currentDate);
+    if (viewMode === 'day') {
+      newDate.setDate(newDate.getDate() + 1);
+    } else if (viewMode === 'week') {
+      newDate.setDate(newDate.getDate() + 7);
+    } else {
+      newDate.setMonth(newDate.getMonth() + 1);
+    }
+    setCurrentDate(newDate);
   };
 
   const handleViewModeChange = (mode: ViewMode) => {
-    if (mode !== 'week') {
-      toast.info('Coming soon', {
-        description: `${mode.charAt(0).toUpperCase() + mode.slice(1)} view will be available soon.`
-      });
-      return;
-    }
     setViewMode(mode);
+  };
+
+  const getDateRangeLabel = () => {
+    if (viewMode === 'day') {
+      return currentDate.toLocaleDateString('en-US', { 
+        weekday: 'long',
+        month: 'long', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+    } else if (viewMode === 'week') {
+      return `${weekDates[0].toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} - ${weekDates[6].toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+    } else {
+      return currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    }
   };
 
   const handleCreateVisit = (data: CreateVisitFormData) => {
@@ -107,6 +158,22 @@ export default function Schedule() {
       if (selectedCaregiverId && visit.caregiverId !== selectedCaregiverId) return false;
       
       return visitHour === slotHour;
+    });
+  };
+
+  const getVisitsForDay = (date: Date) => {
+    return visits.filter(visit => {
+      const visitDate = new Date(visit.date);
+      const isSameDay = visitDate.toDateString() === date.toDateString();
+      
+      if (!isSameDay) return false;
+      if (selectedCaregiverId && visit.caregiverId !== selectedCaregiverId) return false;
+      
+      return true;
+    }).sort((a, b) => {
+      const timeA = parseInt(a.startTime.replace(':', ''));
+      const timeB = parseInt(b.startTime.replace(':', ''));
+      return timeA - timeB;
     });
   };
 
@@ -174,14 +241,13 @@ export default function Schedule() {
             )}
 
             <div className="flex items-center gap-2 ml-4">
-              <Button variant="outline" size="icon" onClick={handlePrevWeek}>
+              <Button variant="outline" size="icon" onClick={handlePrev}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <div className="text-sm font-medium min-w-[200px] text-center">
-                {weekDates[0].toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} -{' '}
-                {weekDates[6].toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                {getDateRangeLabel()}
               </div>
-              <Button variant="outline" size="icon" onClick={handleNextWeek}>
+              <Button variant="outline" size="icon" onClick={handleNext}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -244,64 +310,193 @@ export default function Schedule() {
           <div className="flex gap-4">
             {/* Main Calendar */}
             <div className="flex-1 bg-card rounded-lg border overflow-hidden">
-            <div className="overflow-x-auto">
-              <div className="inline-block min-w-full">
-                {/* Week Header */}
-                <div className="grid grid-cols-8 border-b bg-muted/50">
-                  <div className="p-4 text-sm font-medium text-muted-foreground">Time</div>
-                  {weekDates.map((date, i) => (
-                    <div key={i} className="p-4 text-center border-l">
-                      <div className="text-sm font-medium">
-                        {date.toLocaleDateString('en-US', { weekday: 'short' })}
+              <div className="overflow-x-auto">
+                <div className="inline-block min-w-full">
+                  {/* Day View */}
+                  {viewMode === 'day' && (
+                    <>
+                      {/* Day Header */}
+                      <div className="grid grid-cols-2 border-b bg-muted/50">
+                        <div className="p-4 text-sm font-medium text-muted-foreground">Time</div>
+                        <div className="p-4 text-center border-l">
+                          <div className="text-sm font-medium">
+                            {dayDate.toLocaleDateString('en-US', { weekday: 'short' })}
+                          </div>
+                          <div className={cn(
+                            "text-lg font-bold mt-1",
+                            dayDate.toDateString() === new Date().toDateString() && "text-primary"
+                          )}>
+                            {dayDate.getDate()}
+                          </div>
+                        </div>
                       </div>
-                      <div className={cn(
-                        "text-lg font-bold mt-1",
-                        date.toDateString() === new Date().toDateString() && "text-primary"
-                      )}>
-                        {date.getDate()}
-                      </div>
-                    </div>
-                  ))}
-                </div>
 
-                {/* Time Slots */}
-                <div className="relative">
-                  {timeSlots.map((timeSlot, timeIndex) => (
-                    <div key={timeSlot} className="grid grid-cols-8 border-b" style={{ minHeight: '60px' }}>
-                      <div className="p-4 text-sm text-muted-foreground font-medium border-r bg-muted/20">
-                        {timeSlot}
-                      </div>
-                      {weekDates.map((date, dateIndex) => {
-                        const slotVisits = getVisitsForSlot(date, timeSlot);
-                        return (
-                          <div
-                            key={`${timeSlot}-${dateIndex}`}
-                            className="border-l p-2 relative"
-                          >
-                            {slotVisits.map(visit => {
-                              const patient = mockPatients.find(p => p.id === visit.patientId);
-                              const caregiver = mockCaregivers.find(c => c.id === visit.caregiverId);
-                              if (!patient || !caregiver) return null;
+                      {/* Time Slots */}
+                      <div className="relative">
+                        {timeSlots.map((timeSlot) => {
+                          const slotVisits = getVisitsForSlot(dayDate, timeSlot);
+                          return (
+                            <div key={timeSlot} className="grid grid-cols-2 border-b" style={{ minHeight: '60px' }}>
+                              <div className="p-4 text-sm text-muted-foreground font-medium border-r bg-muted/20">
+                                {timeSlot}
+                              </div>
+                              <div className="border-l p-2 relative">
+                                {slotVisits.map(visit => {
+                                  const patient = mockPatients.find(p => p.id === visit.patientId);
+                                  const caregiver = mockCaregivers.find(c => c.id === visit.caregiverId);
+                                  if (!patient || !caregiver) return null;
 
+                                  return (
+                                    <VisitCard
+                                      key={visit.id}
+                                      visit={visit}
+                                      patient={patient}
+                                      caregiver={caregiver}
+                                      onClick={() => handleVisitClick(visit)}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Week View */}
+                  {viewMode === 'week' && (
+                    <>
+                      {/* Week Header */}
+                      <div className="grid grid-cols-8 border-b bg-muted/50">
+                        <div className="p-4 text-sm font-medium text-muted-foreground">Time</div>
+                        {weekDates.map((date, i) => (
+                          <div key={i} className="p-4 text-center border-l">
+                            <div className="text-sm font-medium">
+                              {date.toLocaleDateString('en-US', { weekday: 'short' })}
+                            </div>
+                            <div className={cn(
+                              "text-lg font-bold mt-1",
+                              date.toDateString() === new Date().toDateString() && "text-primary"
+                            )}>
+                              {date.getDate()}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Time Slots */}
+                      <div className="relative">
+                        {timeSlots.map((timeSlot) => (
+                          <div key={timeSlot} className="grid grid-cols-8 border-b" style={{ minHeight: '60px' }}>
+                            <div className="p-4 text-sm text-muted-foreground font-medium border-r bg-muted/20">
+                              {timeSlot}
+                            </div>
+                            {weekDates.map((date, dateIndex) => {
+                              const slotVisits = getVisitsForSlot(date, timeSlot);
                               return (
-                                <VisitCard
-                                  key={visit.id}
-                                  visit={visit}
-                                  patient={patient}
-                                  caregiver={caregiver}
-                                  onClick={() => handleVisitClick(visit)}
-                                />
+                                <div
+                                  key={`${timeSlot}-${dateIndex}`}
+                                  className="border-l p-2 relative"
+                                >
+                                  {slotVisits.map(visit => {
+                                    const patient = mockPatients.find(p => p.id === visit.patientId);
+                                    const caregiver = mockCaregivers.find(c => c.id === visit.caregiverId);
+                                    if (!patient || !caregiver) return null;
+
+                                    return (
+                                      <VisitCard
+                                        key={visit.id}
+                                        visit={visit}
+                                        patient={patient}
+                                        caregiver={caregiver}
+                                        onClick={() => handleVisitClick(visit)}
+                                      />
+                                    );
+                                  })}
+                                </div>
                               );
                             })}
                           </div>
-                        );
-                      })}
-                    </div>
-                  ))}
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Month View */}
+                  {viewMode === 'month' && (
+                    <>
+                      {/* Month Header */}
+                      <div className="grid grid-cols-7 border-b bg-muted/50">
+                        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+                          <div key={day} className="p-4 text-center text-sm font-medium text-muted-foreground border-l first:border-l-0">
+                            {day}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Month Grid */}
+                      <div>
+                        {monthWeeks.map((week, weekIndex) => (
+                          <div key={weekIndex} className="grid grid-cols-7 border-b last:border-b-0">
+                            {week.map((date, dateIndex) => {
+                              const dayVisits = getVisitsForDay(date);
+                              const isCurrentMonth = date.getMonth() === currentDate.getMonth();
+                              const isToday = date.toDateString() === new Date().toDateString();
+                              
+                              return (
+                                <div
+                                  key={dateIndex}
+                                  className={cn(
+                                    "min-h-[120px] p-2 border-l first:border-l-0",
+                                    !isCurrentMonth && "bg-muted/20"
+                                  )}
+                                >
+                                  <div className={cn(
+                                    "text-sm font-semibold mb-2",
+                                    isToday && "text-primary",
+                                    !isCurrentMonth && "text-muted-foreground"
+                                  )}>
+                                    {date.getDate()}
+                                  </div>
+                                  <div className="space-y-1">
+                                    {dayVisits.slice(0, 3).map(visit => {
+                                      const patient = mockPatients.find(p => p.id === visit.patientId);
+                                      if (!patient) return null;
+
+                                      return (
+                                        <div
+                                          key={visit.id}
+                                          onClick={() => handleVisitClick(visit)}
+                                          className={cn(
+                                            "text-xs p-1 rounded cursor-pointer hover:opacity-80 truncate",
+                                            visit.visitType === 'personal-care' && "bg-blue-500/20 text-blue-700 dark:text-blue-300",
+                                            visit.visitType === 'skilled-nursing' && "bg-purple-500/20 text-purple-700 dark:text-purple-300",
+                                            visit.visitType === 'therapy' && "bg-green-500/20 text-green-700 dark:text-green-300",
+                                            visit.visitType === 'companion' && "bg-orange-500/20 text-orange-700 dark:text-orange-300"
+                                          )}
+                                        >
+                                          {visit.startTime} {patient.name}
+                                        </div>
+                                      );
+                                    })}
+                                    {dayVisits.length > 3 && (
+                                      <div className="text-xs text-muted-foreground pl-1">
+                                        +{dayVisits.length - 3} more
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
-          </div>
 
             {/* Right Sidebar */}
             <div className="w-80 bg-card rounded-lg border">
