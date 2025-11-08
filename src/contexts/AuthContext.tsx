@@ -11,6 +11,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isSubscribed = true;
+
     // Fetch user profile data
     const fetchUserProfile = async (userId: string) => {
       try {
@@ -18,12 +20,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from('profiles')
           .select('*, user_roles(role)')
           .eq('id', userId)
-          .single();
+          .maybeSingle();
+
+        if (!isSubscribed) return;
 
         if (error) {
           console.error('Profile fetch error:', error);
           setUser(null);
-          setLoading(false);
           return;
         }
 
@@ -34,21 +37,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             name: profile.full_name,
             role: profile.user_roles?.[0]?.role as UserRole || 'patient',
           });
+        } else {
+          console.warn('No profile found for user:', userId);
+          setUser(null);
         }
       } catch (error) {
         console.error('Profile fetch error:', error);
-        setUser(null);
+        if (isSubscribed) {
+          setUser(null);
+        }
       } finally {
-        setLoading(false);
+        if (isSubscribed) {
+          setLoading(false);
+        }
       }
     };
 
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        console.log('Auth state change:', event, session?.user?.id);
         setSession(session);
         
         if (session?.user) {
+          setLoading(true);
           // Defer profile fetching to avoid blocking auth flow
           setTimeout(() => {
             fetchUserProfile(session.user.id);
@@ -62,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log('Initial session check:', session?.user?.id);
       setSession(session);
       if (session?.user) {
         fetchUserProfile(session.user.id);
@@ -70,7 +83,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isSubscribed = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
