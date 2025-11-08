@@ -13,6 +13,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
+    // Set a timeout to prevent infinite loading
+    const loadingTimeout = setTimeout(() => {
+      if (mounted) {
+        console.error('Loading timeout - forcing loading to false');
+        setLoading(false);
+        setUser(null);
+      }
+    }, 10000); // 10 second timeout
+
     const fetchUserProfile = async (userId: string) => {
       try {
         const { data: profile, error } = await supabase
@@ -57,6 +66,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         setLoading(false);
       }
+    }).catch((error) => {
+      console.error('Session check error:', error);
+      if (mounted) {
+        setLoading(false);
+      }
     });
 
     // Set up auth listener
@@ -74,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       mounted = false;
+      clearTimeout(loadingTimeout);
       subscription.unsubscribe();
     };
   }, []);
@@ -103,6 +118,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
   };
 
+  const forceSignOut = async () => {
+    await supabase.auth.signOut();
+    localStorage.clear();
+    setUser(null);
+    setSession(null);
+    setLoading(false);
+    window.location.href = '/login';
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -110,7 +134,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           <div className="h-16 w-16 rounded-lg bg-primary flex items-center justify-center mb-4 mx-auto animate-pulse">
             <span className="text-primary-foreground font-bold text-2xl">CS</span>
           </div>
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground mb-4">Loading...</p>
+          <button 
+            onClick={forceSignOut}
+            className="text-sm text-muted-foreground hover:text-foreground underline"
+          >
+            Having trouble? Sign out and try again
+          </button>
         </div>
       </div>
     );
