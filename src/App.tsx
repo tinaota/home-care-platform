@@ -12,6 +12,7 @@ import CaregiverSchedule from "./pages/CaregiverSchedule";
 import VisitDetail from "./pages/VisitDetail";
 import VisitDocumentation from "./pages/VisitDocumentation";
 import Documentation from "./pages/Documentation";
+import DocumentationReview from "./pages/DocumentationReview";
 import PatientDashboard from "./pages/patient/PatientDashboard";
 import PatientSchedule from "./pages/patient/PatientSchedule";
 import PatientVitals from "./pages/patient/PatientVitals";
@@ -78,7 +79,7 @@ const App = () => (
               path="/documentation"
               element={
                 <ProtectedRoute>
-                  <Documentation />
+                  <DocumentationReview />
                 </ProtectedRoute>
               }
             />
