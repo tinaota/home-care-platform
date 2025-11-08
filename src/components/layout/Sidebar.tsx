@@ -26,12 +26,12 @@ const navigationByRole = {
     { title: 'Schedule', path: '/schedule', icon: Calendar },
     { title: 'Patients', path: '/patients', icon: Users },
     { title: 'Caregivers', path: '/caregivers', icon: UserCheck },
-    { title: 'User Management', path: '/user-management', icon: UserCheck },
     { title: 'Vitals', path: '/vitals', icon: Activity },
     { title: 'Documentation', path: '/documentation', icon: FileText },
     { title: 'Reports', path: '/reports', icon: BarChart },
     { title: 'Messages', path: '/messages', icon: Mail },
     { title: 'Settings', path: '/settings', icon: Settings },
+    { title: 'User Management', path: '/user-management', icon: UserCheck },
   ],
   caregiver: [
     { title: 'My Dashboard', path: '/dashboard', icon: Home },
