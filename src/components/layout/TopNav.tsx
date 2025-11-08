@@ -1,4 +1,5 @@
 import { Bell, Search, ChevronDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   DropdownMenu,
@@ -14,6 +15,12 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 export function TopNav() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   const getRoleBadgeText = () => {
     switch (user?.role) {
@@ -88,7 +95,7 @@ export function TopNav() {
               <DropdownMenuSeparator />
               <DropdownMenuItem>Settings</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout} className="text-destructive">
+              <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                 Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
