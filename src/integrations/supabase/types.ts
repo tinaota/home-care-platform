@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      caregiver_patients: {
+        Row: {
+          assigned_at: string | null
+          assigned_by: string | null
+          caregiver_id: string
+          id: string
+          is_active: boolean | null
+          notes: string | null
+          patient_id: string
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          caregiver_id: string
+          id?: string
+          is_active?: boolean | null
+          notes?: string | null
+          patient_id: string
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          caregiver_id?: string
+          id?: string
+          is_active?: boolean | null
+          notes?: string | null
+          patient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caregiver_patients_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversation_participants: {
         Row: {
           conversation_id: string

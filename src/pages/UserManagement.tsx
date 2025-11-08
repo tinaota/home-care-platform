@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, User, Users as UsersIcon, Mail, Calendar } from 'lucide-react';
+import { Shield, User, Users as UsersIcon, Mail, Calendar, UserCheck } from 'lucide-react';
 import { Navigate } from 'react-router-dom';
+import { AssignPatientsModal } from '@/components/user-management/AssignPatientsModal';
 
 type UserRole = 'coordinator' | 'caregiver' | 'patient';
 
@@ -26,6 +27,8 @@ export default function UserManagement() {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [selectedCaregiver, setSelectedCaregiver] = useState<{ id: string; name: string } | null>(null);
 
   // Redirect if not coordinator
   if (user?.role !== 'coordinator') {
@@ -169,6 +172,13 @@ export default function UserManagement() {
     }
   };
 
+  const openAssignModal = (caregiverId: string, caregiverName: string) => {
+    setSelectedCaregiver({ id: caregiverId, name: caregiverName });
+    setAssignModalOpen(true);
+  };
+
+  const caregivers = users.filter(u => u.roles.includes('caregiver'));
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -269,6 +279,52 @@ export default function UserManagement() {
 
         <Card>
           <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <UserCheck className="h-5 w-5" />
+              Caregiver-Patient Assignments
+            </CardTitle>
+            <CardDescription>
+              Assign patients to caregivers for ongoing care
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {caregivers.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No caregivers available. Assign the caregiver role to users first.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {caregivers.map((caregiver) => (
+                  <div
+                    key={caregiver.id}
+                    className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-accent/5 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <User className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-foreground">{caregiver.full_name}</h3>
+                        <p className="text-sm text-muted-foreground">{caregiver.email}</p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openAssignModal(caregiver.id, caregiver.full_name)}
+                    >
+                      <UsersIcon className="h-4 w-4 mr-2" />
+                      Assign Patients
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Role Descriptions</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -302,6 +358,18 @@ export default function UserManagement() {
           </CardContent>
         </Card>
       </div>
+
+      {selectedCaregiver && (
+        <AssignPatientsModal
+          isOpen={assignModalOpen}
+          onClose={() => {
+            setAssignModalOpen(false);
+            setSelectedCaregiver(null);
+          }}
+          caregiverId={selectedCaregiver.id}
+          caregiverName={selectedCaregiver.name}
+        />
+      )}
     </DashboardLayout>
   );
 }
