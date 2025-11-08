@@ -26,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           if (profile) {
             setUser({
+              id: session.user.id,
               email: profile.email,
               name: profile.full_name,
               role: profile.user_roles?.[0]?.role as UserRole || 'patient',
@@ -50,6 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .then(({ data: profile }) => {
             if (profile) {
               setUser({
+                id: session.user.id,
                 email: profile.email,
                 name: profile.full_name,
                 role: profile.user_roles?.[0]?.role as UserRole || 'patient',
