@@ -23,6 +23,7 @@ import VitalsMonitoring from "./pages/VitalsMonitoring";
 import Messages from "./pages/Messages";
 import Patients from "./pages/Patients";
 import PatientProfile from "./pages/PatientProfile";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -163,6 +164,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <PatientProfile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <Settings />
                 </ProtectedRoute>
               }
             />
