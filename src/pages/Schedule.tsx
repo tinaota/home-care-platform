@@ -8,6 +8,8 @@ import { CreateVisitModal } from '@/components/schedule/CreateVisitModal';
 import { VisitDetailModal } from '@/components/schedule/VisitDetailModal';
 import { CaregiverAvailability } from '@/components/schedule/CaregiverAvailability';
 import { CompletedVisits } from '@/components/schedule/CompletedVisits';
+import { PendingVisits } from '@/components/schedule/PendingVisits';
+import { InProgressVisits } from '@/components/schedule/InProgressVisits';
 import { ScheduleListView } from '@/components/schedule/ScheduleListView';
 import { mockPatients, mockCaregivers, mockVisits } from '@/data/mockScheduleData';
 import { Visit, CreateVisitFormData } from '@/types/schedule';
@@ -507,6 +509,20 @@ export default function Schedule() {
                   onSelectCaregiver={setSelectedCaregiverId}
                 />
               </div>
+              
+              <InProgressVisits
+                visits={visits}
+                patients={mockPatients}
+                caregivers={mockCaregivers}
+                onVisitClick={handleVisitClick}
+              />
+              
+              <PendingVisits
+                visits={visits}
+                patients={mockPatients}
+                caregivers={mockCaregivers}
+                onVisitClick={handleVisitClick}
+              />
               
               <CompletedVisits
                 visits={visits}
