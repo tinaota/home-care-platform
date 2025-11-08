@@ -28,8 +28,8 @@ export function PendingVisits({ visits, patients, caregivers, onVisitClick }: Pe
   };
 
   return (
-    <Card className="p-6">
-      <div className="flex items-center gap-2 mb-4">
+    <Card className="flex flex-col">
+      <div className="flex items-center gap-2 p-4 border-b">
         <Calendar className="h-5 w-5 text-warning" />
         <h3 className="text-lg font-semibold text-foreground">Pending Visits</h3>
       </div>
@@ -39,7 +39,7 @@ export function PendingVisits({ visits, patients, caregivers, onVisitClick }: Pe
           No pending visits
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: '400px' }}>
           {pendingVisits.map((visit) => {
             const patient = patients.find(p => p.id === visit.patientId);
             const caregiver = caregivers.find(c => c.id === visit.caregiverId);

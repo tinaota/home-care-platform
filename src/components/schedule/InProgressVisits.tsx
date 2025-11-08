@@ -23,8 +23,8 @@ export function InProgressVisits({ visits, patients, caregivers, onVisitClick }:
   };
 
   return (
-    <Card className="p-6">
-      <div className="flex items-center gap-2 mb-4">
+    <Card className="flex flex-col">
+      <div className="flex items-center gap-2 p-4 border-b">
         <Activity className="h-5 w-5 text-primary animate-pulse" />
         <h3 className="text-lg font-semibold text-foreground">In Progress</h3>
       </div>
@@ -34,7 +34,7 @@ export function InProgressVisits({ visits, patients, caregivers, onVisitClick }:
           No visits in progress
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: '400px' }}>
           {inProgressVisits.map((visit) => {
             const patient = patients.find(p => p.id === visit.patientId);
             const caregiver = caregivers.find(c => c.id === visit.caregiverId);
