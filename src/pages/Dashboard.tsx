@@ -35,22 +35,22 @@ const titlesByRole = {
 
 const recentActivityByRole = {
   coordinator: [
-    { id: 1, action: 'New patient registered', detail: 'John Smith added to system', time: '5 min ago', icon: Users },
-    { id: 2, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle },
-    { id: 3, action: 'Documentation pending', detail: '3 visits awaiting review', time: '1 hour ago', icon: FileText },
-    { id: 4, action: 'Caregiver availability updated', detail: 'Mike Chen updated schedule', time: '2 hours ago', icon: Calendar },
+    { id: 1, action: 'New patient registered', detail: 'John Smith added to system', time: '5 min ago', icon: Users, link: '/patients' },
+    { id: 2, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle, link: '/schedule' },
+    { id: 3, action: 'Documentation pending', detail: '3 visits awaiting review', time: '1 hour ago', icon: FileText, link: '/documentation-review' },
+    { id: 4, action: 'Caregiver availability updated', detail: 'Mike Chen updated schedule', time: '2 hours ago', icon: Calendar, link: '/schedule' },
   ],
   caregiver: [
-    { id: 1, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle },
-    { id: 2, action: 'New message', detail: 'From Care Coordinator', time: '30 min ago', icon: Send },
-    { id: 3, action: 'Visit reminder', detail: 'Upcoming visit in 1 hour', time: '45 min ago', icon: Clock },
-    { id: 4, action: 'Task completed', detail: 'Medication administration recorded', time: '2 hours ago', icon: ClipboardList },
+    { id: 1, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle, link: '/schedule' },
+    { id: 2, action: 'New message', detail: 'From Care Coordinator', time: '30 min ago', icon: Send, link: '/messages' },
+    { id: 3, action: 'Visit reminder', detail: 'Upcoming visit in 1 hour', time: '45 min ago', icon: Clock, link: '/schedule' },
+    { id: 4, action: 'Task completed', detail: 'Medication administration recorded', time: '2 hours ago', icon: ClipboardList, link: '/schedule' },
   ],
   patient: [
-    { id: 1, action: 'Vitals recorded', detail: 'Blood pressure and heart rate', time: '2 hours ago', icon: Activity },
-    { id: 2, action: 'Visit completed', detail: 'Daily check by Sarah', time: '2 hours ago', icon: CheckCircle },
-    { id: 3, action: 'New message', detail: 'From your care team', time: '3 hours ago', icon: Send },
-    { id: 4, action: 'Upcoming visit', detail: 'Tomorrow at 10:00 AM', time: '1 day ago', icon: Calendar },
+    { id: 1, action: 'Vitals recorded', detail: 'Blood pressure and heart rate', time: '2 hours ago', icon: Activity, link: '/patient/vitals' },
+    { id: 2, action: 'Visit completed', detail: 'Daily check by Sarah', time: '2 hours ago', icon: CheckCircle, link: '/patient/schedule' },
+    { id: 3, action: 'New message', detail: 'From your care team', time: '3 hours ago', icon: Send, link: '/messages' },
+    { id: 4, action: 'Upcoming visit', detail: 'Tomorrow at 10:00 AM', time: '1 day ago', icon: Calendar, link: '/patient/schedule' },
   ],
 };
 
@@ -129,7 +129,11 @@ export default function Dashboard() {
               {recentActivity.map((activity) => {
                 const Icon = activity.icon;
                 return (
-                  <div key={activity.id} className="flex items-start gap-3 pb-4 border-b border-border last:border-0 last:pb-0">
+                  <button
+                    key={activity.id}
+                    onClick={() => navigate(activity.link)}
+                    className="w-full flex items-start gap-3 pb-4 border-b border-border last:border-0 last:pb-0 hover:bg-accent/50 -mx-2 px-2 py-2 rounded-lg transition-colors text-left"
+                  >
                     <div className="p-2 rounded-lg bg-muted">
                       <Icon className="h-4 w-4 text-muted-foreground" />
                     </div>
@@ -138,7 +142,7 @@ export default function Dashboard() {
                       <p className="text-sm text-muted-foreground truncate">{activity.detail}</p>
                     </div>
                     <span className="text-xs text-muted-foreground whitespace-nowrap">{activity.time}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
