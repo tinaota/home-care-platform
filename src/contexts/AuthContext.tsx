@@ -1,43 +1,98 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { User as SupabaseUser, Session } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
 import { User, UserRole, AuthContextType } from '@/types/auth';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Demo users
-const DEMO_USERS = [
-  { email: 'coordinator@caresync.com', password: 'password123', name: 'Sarah Johnson', role: 'coordinator' as UserRole },
-  { email: 'caregiver@caresync.com', password: 'password123', name: 'Mike Rodriguez', role: 'caregiver' as UserRole },
-  { email: 'patient@caresync.com', password: 'password123', name: 'Mary Thompson', role: 'patient' as UserRole },
-];
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    const savedUser = localStorage.getItem('caresync_user');
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
-    const foundUser = DEMO_USERS.find(
-      u => u.email === email && u.password === password
+  useEffect(() => {
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        setSession(session);
+        
+        if (session?.user) {
+          // Fetch user profile and role
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*, user_roles(role)')
+            .eq('id', session.user.id)
+            .single();
+
+          if (profile) {
+            setUser({
+              email: profile.email,
+              name: profile.full_name,
+              role: profile.user_roles?.[0]?.role as UserRole || 'patient',
+            });
+          }
+        } else {
+          setUser(null);
+        }
+        setLoading(false);
+      }
     );
 
-    if (foundUser) {
-      const userData: User = {
-        email: foundUser.email,
-        name: foundUser.name,
-        role: foundUser.role,
-      };
-      setUser(userData);
-      localStorage.setItem('caresync_user', JSON.stringify(userData));
-      return true;
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session?.user) {
+        supabase
+          .from('profiles')
+          .select('*, user_roles(role)')
+          .eq('id', session.user.id)
+          .single()
+          .then(({ data: profile }) => {
+            if (profile) {
+              setUser({
+                email: profile.email,
+                name: profile.full_name,
+                role: profile.user_roles?.[0]?.role as UserRole || 'patient',
+              });
+            }
+            setLoading(false);
+          });
+      } else {
+        setLoading(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const login = async (email: string, password: string): Promise<boolean> => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        console.error('Login error:', error);
+        return false;
+      }
+
+      return !!data.session;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
     }
-    return false;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem('caresync_user');
+    setSession(null);
   };
+
+  if (loading) {
+    return null; // Or a loading spinner
+  }
 
   return (
     <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
