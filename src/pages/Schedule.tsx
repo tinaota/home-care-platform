@@ -7,6 +7,7 @@ import { VisitCard } from '@/components/schedule/VisitCard';
 import { CreateVisitModal } from '@/components/schedule/CreateVisitModal';
 import { VisitDetailModal } from '@/components/schedule/VisitDetailModal';
 import { CaregiverAvailability } from '@/components/schedule/CaregiverAvailability';
+import { CompletedVisits } from '@/components/schedule/CompletedVisits';
 import { ScheduleListView } from '@/components/schedule/ScheduleListView';
 import { mockPatients, mockCaregivers, mockVisits } from '@/data/mockScheduleData';
 import { Visit, CreateVisitFormData } from '@/types/schedule';
@@ -499,10 +500,19 @@ export default function Schedule() {
             </div>
 
             {/* Right Sidebar */}
-            <div className="w-80 bg-card rounded-lg border">
-              <CaregiverAvailability
+            <div className="w-80 space-y-4">
+              <div className="bg-card rounded-lg border">
+                <CaregiverAvailability
+                  caregivers={mockCaregivers}
+                  onSelectCaregiver={setSelectedCaregiverId}
+                />
+              </div>
+              
+              <CompletedVisits
+                visits={visits}
+                patients={mockPatients}
                 caregivers={mockCaregivers}
-                onSelectCaregiver={setSelectedCaregiverId}
+                onVisitClick={handleVisitClick}
               />
             </div>
           </div>
