@@ -35,7 +35,7 @@ export function CompletedVisits({ visits, patients, caregivers, onVisitClick }: 
           No completed visits yet
         </div>
       ) : (
-        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: '400px' }}>
+        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: '300px' }}>
           {completedVisits.map((visit) => {
             const patient = patients.find(p => p.id === visit.patientId);
             const caregiver = caregivers.find(c => c.id === visit.caregiverId);

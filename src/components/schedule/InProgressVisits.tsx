@@ -34,7 +34,7 @@ export function InProgressVisits({ visits, patients, caregivers, onVisitClick }:
           No visits in progress
         </div>
       ) : (
-        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: '400px' }}>
+        <div className="overflow-y-auto p-4 space-y-3" style={{ maxHeight: '300px' }}>
           {inProgressVisits.map((visit) => {
             const patient = patients.find(p => p.id === visit.patientId);
             const caregiver = caregivers.find(c => c.id === visit.caregiverId);
