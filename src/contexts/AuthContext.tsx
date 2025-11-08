@@ -13,21 +13,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Fetch user profile data
     const fetchUserProfile = async (userId: string) => {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*, user_roles(role)')
-        .eq('id', userId)
-        .single();
+      try {
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('*, user_roles(role)')
+          .eq('id', userId)
+          .single();
 
-      if (profile) {
-        setUser({
-          id: userId,
-          email: profile.email,
-          name: profile.full_name,
-          role: profile.user_roles?.[0]?.role as UserRole || 'patient',
-        });
+        if (error) {
+          console.error('Profile fetch error:', error);
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
+        if (profile) {
+          setUser({
+            id: userId,
+            email: profile.email,
+            name: profile.full_name,
+            role: profile.user_roles?.[0]?.role as UserRole || 'patient',
+          });
+        }
+      } catch (error) {
+        console.error('Profile fetch error:', error);
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     // Set up auth state listener FIRST
