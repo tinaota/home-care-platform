@@ -34,7 +34,7 @@ const navigationByRole = {
   ],
   caregiver: [
     { title: 'My Dashboard', path: '/dashboard', icon: Home },
-    { title: 'My Schedule', path: '/schedule', icon: Calendar },
+    { title: 'My Schedule', path: '/my-schedule', icon: Calendar },
     { title: 'My Patients', path: '/patients', icon: Users },
     { title: 'Documentation', path: '/documentation', icon: Clipboard },
     { title: 'Messages', path: '/messages', icon: Mail },
@@ -42,9 +42,9 @@ const navigationByRole = {
     { title: 'Profile', path: '/profile', icon: User },
   ],
   patient: [
-    { title: 'My Dashboard', path: '/dashboard', icon: Home },
-    { title: 'My Care Schedule', path: '/schedule', icon: Calendar },
-    { title: 'My Health', path: '/health', icon: Heart },
+    { title: 'My Dashboard', path: '/patient/dashboard', icon: Home },
+    { title: 'My Care Schedule', path: '/patient/schedule', icon: Calendar },
+    { title: 'My Health', path: '/patient/vitals', icon: Heart },
     { title: 'My Care Team', path: '/care-team', icon: Users },
     { title: 'Messages', path: '/messages', icon: Mail },
     { title: 'Resources', path: '/resources', icon: Book },

@@ -12,6 +12,9 @@ import CaregiverSchedule from "./pages/CaregiverSchedule";
 import VisitDetail from "./pages/VisitDetail";
 import VisitDocumentation from "./pages/VisitDocumentation";
 import Documentation from "./pages/Documentation";
+import PatientDashboard from "./pages/patient/PatientDashboard";
+import PatientSchedule from "./pages/patient/PatientSchedule";
+import PatientVitals from "./pages/patient/PatientVitals";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -71,6 +74,38 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Documentation />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/dashboard"
+              element={
+                <ProtectedRoute>
+                  <PatientDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/schedule"
+              element={
+                <ProtectedRoute>
+                  <PatientSchedule />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/vitals"
+              element={
+                <ProtectedRoute>
+                  <PatientVitals />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/visit/:visitId"
+              element={
+                <ProtectedRoute>
+                  <VisitDetail />
                 </ProtectedRoute>
               }
             />

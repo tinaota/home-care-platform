@@ -1,4 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card } from '@/components/ui/card';
 import { Users, Calendar, Activity, FileText, Clock, CheckCircle } from 'lucide-react';
@@ -32,6 +34,14 @@ const titlesByRole = {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect patients to their specific dashboard
+  useEffect(() => {
+    if (user?.role === 'patient') {
+      navigate('/patient/dashboard', { replace: true });
+    }
+  }, [user, navigate]);
 
   if (!user) return null;
 
