@@ -5,6 +5,8 @@ import { SettingsSidebar } from '@/components/settings/SettingsSidebar';
 import { MyProfile } from '@/components/settings/MyProfile';
 import { AccountSecurity } from '@/components/settings/AccountSecurity';
 import { Notifications } from '@/components/settings/Notifications';
+import { Appearance } from '@/components/settings/Appearance';
+import { UsersRoles } from '@/components/settings/UsersRoles';
 
 export default function Settings() {
   const { user } = useAuth();
@@ -19,15 +21,7 @@ export default function Settings() {
       case 'notifications':
         return <Notifications />;
       case 'appearance':
-        return (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-3xl font-bold">Appearance</h2>
-              <p className="text-muted-foreground">Customize how CareSync looks to you</p>
-            </div>
-            <p className="text-muted-foreground">Appearance settings coming soon...</p>
-          </div>
-        );
+        return <Appearance />;
       case 'privacy':
         return (
           <div className="space-y-6">
@@ -59,15 +53,7 @@ export default function Settings() {
           </div>
         );
       case 'users-roles':
-        return (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-3xl font-bold">Users & Roles</h2>
-              <p className="text-muted-foreground">Manage user permissions and roles</p>
-            </div>
-            <p className="text-muted-foreground">Users & roles settings coming soon...</p>
-          </div>
-        );
+        return <UsersRoles />;
       case 'integrations':
         return (
           <div className="space-y-6">
