@@ -11,8 +11,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let isSubscribed = true;
-
     // Fetch user profile data
     const fetchUserProfile = async (userId: string) => {
       try {
@@ -22,11 +20,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .eq('id', userId)
           .maybeSingle();
 
-        if (!isSubscribed) return;
-
         if (error) {
           console.error('Profile fetch error:', error);
           setUser(null);
+          setLoading(false);
           return;
         }
 
@@ -41,41 +38,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           console.warn('No profile found for user:', userId);
           setUser(null);
         }
+        setLoading(false);
       } catch (error) {
         console.error('Profile fetch error:', error);
-        if (isSubscribed) {
-          setUser(null);
-        }
-      } finally {
-        if (isSubscribed) {
-          setLoading(false);
-        }
+        setUser(null);
+        setLoading(false);
       }
     };
 
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        console.log('Auth state change:', event, session?.user?.id);
-        setSession(session);
-        
-        if (session?.user) {
-          setLoading(true);
-          // Defer profile fetching to avoid blocking auth flow
-          setTimeout(() => {
-            fetchUserProfile(session.user.id);
-          }, 0);
-        } else {
-          setUser(null);
-          setLoading(false);
-        }
-      }
-    );
-
-    // THEN check for existing session
+    // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log('Initial session check:', session?.user?.id);
-      setSession(session);
       if (session?.user) {
         fetchUserProfile(session.user.id);
       } else {
@@ -83,8 +55,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setSession(session);
+        
+        if (session?.user) {
+          fetchUserProfile(session.user.id);
+        } else {
+          setUser(null);
+          setLoading(false);
+        }
+      }
+    );
+
     return () => {
-      isSubscribed = false;
       subscription.unsubscribe();
     };
   }, []);
