@@ -44,7 +44,7 @@ const recentActivityByRole = {
     { id: 1, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle, link: '/schedule' },
     { id: 2, action: 'New message', detail: 'From Care Coordinator', time: '30 min ago', icon: Send, link: '/messages' },
     { id: 3, action: 'Visit reminder', detail: 'Upcoming visit in 1 hour', time: '45 min ago', icon: Clock, link: '/schedule' },
-    { id: 4, action: 'Task completed', detail: 'Medication administration recorded', time: '2 hours ago', icon: ClipboardList, link: '/schedule' },
+    { id: 4, action: 'Task completed', detail: 'Medication administration recorded', time: '2 hours ago', icon: ClipboardList, link: '/documentation' },
   ],
   patient: [
     { id: 1, action: 'Vitals recorded', detail: 'Blood pressure and heart rate', time: '2 hours ago', icon: Activity, link: '/patient/vitals' },
