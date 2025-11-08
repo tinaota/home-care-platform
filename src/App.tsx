@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import Schedule from "./pages/Schedule";
 import CaregiverSchedule from "./pages/CaregiverSchedule";
 import VisitDetail from "./pages/VisitDetail";
+import VisitDocumentation from "./pages/VisitDocumentation";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -53,6 +54,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <VisitDetail />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/visit/:visitId/documentation"
+              element={
+                <ProtectedRoute>
+                  <VisitDocumentation />
                 </ProtectedRoute>
               }
             />

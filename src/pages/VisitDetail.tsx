@@ -151,7 +151,7 @@ export default function VisitDetail() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {visit.status === 'checked-in' && (
                   <>
-                    <Button size="lg" onClick={() => toast.info('Documentation coming soon')}>
+                    <Button size="lg" onClick={() => navigate(`/visit/${visitId}/documentation`)}>
                       Begin Documentation
                     </Button>
                     <Button

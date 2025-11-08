@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,7 @@ interface CheckInModalProps {
 }
 
 export function CheckInModal({ open, onOpenChange, visit, patient, onConfirmCheckIn }: CheckInModalProps) {
+  const navigate = useNavigate();
   const [stage, setStage] = useState<'verifying' | 'confirm' | 'success'>('verifying');
   const [currentTime, setCurrentTime] = useState(new Date());
   const [lateReason, setLateReason] = useState('');
@@ -67,6 +69,7 @@ export function CheckInModal({ open, onOpenChange, visit, patient, onConfirmChec
     setStage('success');
     setTimeout(() => {
       onOpenChange(false);
+      navigate(`/visit/${visit.id}/documentation`);
     }, 3000);
   };
 
