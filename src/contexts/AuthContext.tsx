@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from('profiles')
           .select('*')
           .eq('id', userId)
-          .single();
+          .maybeSingle();
 
         if (!mounted) return;
 
@@ -40,12 +40,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
+        if (!profile) {
+          console.error('No profile found for user:', userId);
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+
         // Fetch user role
         const { data: roleData, error: roleError } = await supabase
           .from('user_roles')
           .select('role')
           .eq('user_id', userId)
-          .single();
+          .maybeSingle();
 
         if (!mounted) return;
 
@@ -53,11 +60,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           console.error('Role fetch error:', roleError);
         }
 
+        const userRole = (roleData?.role as UserRole) || 'patient';
+        console.log('Setting user with role:', userRole);
+
         setUser({
           id: userId,
           email: profile.email,
           name: profile.full_name,
-          role: (roleData?.role as UserRole) || 'patient',
+          role: userRole,
         });
       } catch (error) {
         console.error('Profile fetch error:', error);
@@ -87,8 +97,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
+        
+        // Defer Supabase calls to prevent deadlock
         if (session?.user) {
-          fetchUserProfile(session.user.id);
+          setTimeout(() => {
+            fetchUserProfile(session.user.id);
+          }, 0);
         } else {
           setUser(null);
           setLoading(false);
