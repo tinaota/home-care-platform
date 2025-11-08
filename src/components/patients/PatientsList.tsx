@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, Calendar, MessageSquare } from 'lucide-react';
 import { PatientData } from '@/data/mockPatientsData';
 import { useNavigate } from 'react-router-dom';
+import { ScheduleVisitModal } from './ScheduleVisitModal';
 
 interface PatientsListProps {
   patients: PatientData[];
@@ -22,6 +23,8 @@ export function PatientsList({
   onSelectAll,
 }: PatientsListProps) {
   const navigate = useNavigate();
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [selectedPatientForSchedule, setSelectedPatientForSchedule] = useState<PatientData | null>(null);
 
   const statusConfig = {
     active: { label: 'Active', className: 'bg-green-100 text-green-800' },
@@ -130,10 +133,21 @@ export function PatientsList({
                   >
                     <Eye className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon">
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={() => {
+                      setSelectedPatientForSchedule(patient);
+                      setScheduleModalOpen(true);
+                    }}
+                  >
                     <Calendar className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon">
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={() => navigate('/messages')}
+                  >
                     <MessageSquare className="h-4 w-4" />
                   </Button>
                 </div>
@@ -142,6 +156,15 @@ export function PatientsList({
           ))}
         </TableBody>
       </Table>
+
+      {selectedPatientForSchedule && (
+        <ScheduleVisitModal
+          open={scheduleModalOpen}
+          onOpenChange={setScheduleModalOpen}
+          patientId={selectedPatientForSchedule.id}
+          patientName={selectedPatientForSchedule.full_name}
+        />
+      )}
     </div>
   );
 }

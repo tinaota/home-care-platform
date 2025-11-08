@@ -484,6 +484,10 @@ export default function PatientProfile() {
           onOpenChange={setScheduleModalOpen}
           patientId={patient.id}
           patientName={patient.full_name}
+          onVisitCreated={() => {
+            // Optionally refresh data or show additional confirmation
+            console.log('Visit created successfully');
+          }}
         />
         <EditPatientModal
           open={editModalOpen}

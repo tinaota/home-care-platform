@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, Heart, AlertCircle, MessageSquare } from 'lucide-react';
 import { PatientData } from '@/data/mockPatientsData';
 import { useNavigate } from 'react-router-dom';
+import { ScheduleVisitModal } from './ScheduleVisitModal';
 
 interface PatientCardProps {
   patient: PatientData;
@@ -13,6 +14,7 @@ interface PatientCardProps {
 
 export function PatientCard({ patient }: PatientCardProps) {
   const navigate = useNavigate();
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
   const statusConfig = {
     active: { label: 'Active', className: 'bg-green-100 text-green-800' },
@@ -116,10 +118,26 @@ export function PatientCard({ patient }: PatientCardProps) {
             View Profile
           </Button>
           <div className="flex gap-2">
-            <Button variant="outline" size="icon" title="Schedule Visit">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              title="Schedule Visit"
+              onClick={(e) => {
+                e.stopPropagation();
+                setScheduleModalOpen(true);
+              }}
+            >
               <Calendar className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" title="Message">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              title="Message"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate('/messages');
+              }}
+            >
               <MessageSquare className="h-4 w-4" />
             </Button>
             {patient.alert_count > 0 && (
@@ -130,6 +148,13 @@ export function PatientCard({ patient }: PatientCardProps) {
           </div>
         </div>
       </div>
+
+      <ScheduleVisitModal
+        open={scheduleModalOpen}
+        onOpenChange={setScheduleModalOpen}
+        patientId={patient.id}
+        patientName={patient.full_name}
+      />
     </Card>
   );
 }
