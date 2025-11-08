@@ -11,6 +11,7 @@ import Schedule from "./pages/Schedule";
 import CaregiverSchedule from "./pages/CaregiverSchedule";
 import VisitDetail from "./pages/VisitDetail";
 import VisitDocumentation from "./pages/VisitDocumentation";
+import Documentation from "./pages/Documentation";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -62,6 +63,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <VisitDocumentation />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/documentation"
+              element={
+                <ProtectedRoute>
+                  <Documentation />
                 </ProtectedRoute>
               }
             />
