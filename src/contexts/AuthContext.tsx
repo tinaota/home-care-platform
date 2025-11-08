@@ -11,54 +11,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Set up auth state listener
+    // Fetch user profile data
+    const fetchUserProfile = async (userId: string) => {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('*, user_roles(role)')
+        .eq('id', userId)
+        .single();
+
+      if (profile) {
+        setUser({
+          id: userId,
+          email: profile.email,
+          name: profile.full_name,
+          role: profile.user_roles?.[0]?.role as UserRole || 'patient',
+        });
+      }
+      setLoading(false);
+    };
+
+    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         setSession(session);
         
         if (session?.user) {
-          // Fetch user profile and role
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('*, user_roles(role)')
-            .eq('id', session.user.id)
-            .single();
-
-          if (profile) {
-            setUser({
-              id: session.user.id,
-              email: profile.email,
-              name: profile.full_name,
-              role: profile.user_roles?.[0]?.role as UserRole || 'patient',
-            });
-          }
+          // Defer profile fetching to avoid blocking auth flow
+          setTimeout(() => {
+            fetchUserProfile(session.user.id);
+          }, 0);
         } else {
           setUser(null);
+          setLoading(false);
         }
-        setLoading(false);
       }
     );
 
-    // Check for existing session
+    // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       if (session?.user) {
-        supabase
-          .from('profiles')
-          .select('*, user_roles(role)')
-          .eq('id', session.user.id)
-          .single()
-          .then(({ data: profile }) => {
-            if (profile) {
-              setUser({
-                id: session.user.id,
-                email: profile.email,
-                name: profile.full_name,
-                role: profile.user_roles?.[0]?.role as UserRole || 'patient',
-              });
-            }
-            setLoading(false);
-          });
+        fetchUserProfile(session.user.id);
       } else {
         setLoading(false);
       }
