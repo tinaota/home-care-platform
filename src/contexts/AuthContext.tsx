@@ -24,31 +24,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const fetchUserProfile = async (userId: string) => {
       try {
-        const { data: profile, error } = await supabase
+        // Fetch profile
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('*, user_roles(role)')
+          .select('*')
           .eq('id', userId)
-          .maybeSingle();
+          .single();
 
         if (!mounted) return;
 
-        if (error) {
-          console.error('Profile fetch error:', error);
+        if (profileError) {
+          console.error('Profile fetch error:', profileError);
           setUser(null);
           setLoading(false);
           return;
         }
 
-        if (profile) {
-          setUser({
-            id: userId,
-            email: profile.email,
-            name: profile.full_name,
-            role: profile.user_roles?.[0]?.role as UserRole || 'patient',
-          });
-        } else {
-          setUser(null);
+        // Fetch user role
+        const { data: roleData, error: roleError } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', userId)
+          .single();
+
+        if (!mounted) return;
+
+        if (roleError) {
+          console.error('Role fetch error:', roleError);
         }
+
+        setUser({
+          id: userId,
+          email: profile.email,
+          name: profile.full_name,
+          role: (roleData?.role as UserRole) || 'patient',
+        });
       } catch (error) {
         console.error('Profile fetch error:', error);
         setUser(null);
