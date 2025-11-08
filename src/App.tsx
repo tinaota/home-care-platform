@@ -8,6 +8,8 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Schedule from "./pages/Schedule";
+import CaregiverSchedule from "./pages/CaregiverSchedule";
+import VisitDetail from "./pages/VisitDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,6 +37,22 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Schedule />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-schedule"
+              element={
+                <ProtectedRoute>
+                  <CaregiverSchedule />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/visit/:visitId"
+              element={
+                <ProtectedRoute>
+                  <VisitDetail />
                 </ProtectedRoute>
               }
             />
