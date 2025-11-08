@@ -23,11 +23,15 @@ import {
   Users,
 } from 'lucide-react';
 import { mockPatients } from '@/data/mockPatientsData';
+import { ScheduleVisitModal } from '@/components/patients/ScheduleVisitModal';
+import { EditPatientModal } from '@/components/patients/EditPatientModal';
 
 export default function PatientProfile() {
   const { patientId } = useParams();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
 
   const patient = mockPatients.find((p) => p.id === patientId);
 
@@ -116,15 +120,15 @@ export default function PatientProfile() {
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-2">
-                  <Button className="gap-2">
+                  <Button className="gap-2" onClick={() => setScheduleModalOpen(true)}>
                     <Calendar className="h-4 w-4" />
                     Schedule Visit
                   </Button>
-                  <Button variant="outline" className="gap-2">
+                  <Button variant="outline" className="gap-2" onClick={() => navigate('/messages')}>
                     <MessageSquare className="h-4 w-4" />
                     Send Message
                   </Button>
-                  <Button variant="outline" className="gap-2">
+                  <Button variant="outline" className="gap-2" onClick={() => setEditModalOpen(true)}>
                     <Edit className="h-4 w-4" />
                     Edit Profile
                   </Button>
@@ -473,6 +477,19 @@ export default function PatientProfile() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Modals */}
+        <ScheduleVisitModal
+          open={scheduleModalOpen}
+          onOpenChange={setScheduleModalOpen}
+          patientId={patient.id}
+          patientName={patient.full_name}
+        />
+        <EditPatientModal
+          open={editModalOpen}
+          onOpenChange={setEditModalOpen}
+          patient={patient}
+        />
       </div>
     </DashboardLayout>
   );
