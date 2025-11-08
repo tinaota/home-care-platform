@@ -15,6 +15,7 @@ import Documentation from "./pages/Documentation";
 import PatientDashboard from "./pages/patient/PatientDashboard";
 import PatientSchedule from "./pages/patient/PatientSchedule";
 import PatientVitals from "./pages/patient/PatientVitals";
+import UserManagement from "./pages/UserManagement";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -107,6 +108,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <VisitDetail />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/user-management"
+              element={
+                <ProtectedRoute>
+                  <UserManagement />
                 </ProtectedRoute>
               }
             />
