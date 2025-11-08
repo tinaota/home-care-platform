@@ -17,7 +17,6 @@ import {
   Heart,
   ChevronLeft,
   ChevronRight,
-  Shield,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -32,7 +31,6 @@ const navigationByRole = {
     { title: 'Reports', path: '/reports', icon: BarChart },
     { title: 'Messages', path: '/messages', icon: Mail },
     { title: 'Settings', path: '/settings', icon: Settings },
-    { title: 'User Management', path: '/user-management', icon: Shield },
   ],
   caregiver: [
     { title: 'My Dashboard', path: '/dashboard', icon: Home },

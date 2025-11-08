@@ -18,7 +18,6 @@ import PatientDashboard from "./pages/patient/PatientDashboard";
 import PatientSchedule from "./pages/patient/PatientSchedule";
 import PatientVitals from "./pages/patient/PatientVitals";
 import CareTeam from "./pages/patient/CareTeam";
-import UserManagement from "./pages/UserManagement";
 import VitalsMonitoring from "./pages/VitalsMonitoring";
 import Messages from "./pages/Messages";
 import Patients from "./pages/Patients";
@@ -124,14 +123,6 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <CareTeam />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/user-management"
-              element={
-                <ProtectedRoute>
-                  <UserManagement />
                 </ProtectedRoute>
               }
             />
