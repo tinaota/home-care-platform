@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card } from '@/components/ui/card';
-import { Users, Calendar, Activity, FileText, Clock, CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Users, Calendar, Activity, FileText, Clock, CheckCircle, Plus, Send, Eye, ClipboardList } from 'lucide-react';
 
 const statsByRole = {
   coordinator: [
@@ -32,6 +33,48 @@ const titlesByRole = {
   patient: 'Patient Dashboard',
 };
 
+const recentActivityByRole = {
+  coordinator: [
+    { id: 1, action: 'New patient registered', detail: 'John Smith added to system', time: '5 min ago', icon: Users },
+    { id: 2, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle },
+    { id: 3, action: 'Documentation pending', detail: '3 visits awaiting review', time: '1 hour ago', icon: FileText },
+    { id: 4, action: 'Caregiver availability updated', detail: 'Mike Chen updated schedule', time: '2 hours ago', icon: Calendar },
+  ],
+  caregiver: [
+    { id: 1, action: 'Visit completed', detail: 'Sarah Johnson - Daily Check', time: '15 min ago', icon: CheckCircle },
+    { id: 2, action: 'New message', detail: 'From Care Coordinator', time: '30 min ago', icon: Send },
+    { id: 3, action: 'Visit reminder', detail: 'Upcoming visit in 1 hour', time: '45 min ago', icon: Clock },
+    { id: 4, action: 'Task completed', detail: 'Medication administration recorded', time: '2 hours ago', icon: ClipboardList },
+  ],
+  patient: [
+    { id: 1, action: 'Vitals recorded', detail: 'Blood pressure and heart rate', time: '2 hours ago', icon: Activity },
+    { id: 2, action: 'Visit completed', detail: 'Daily check by Sarah', time: '2 hours ago', icon: CheckCircle },
+    { id: 3, action: 'New message', detail: 'From your care team', time: '3 hours ago', icon: Send },
+    { id: 4, action: 'Upcoming visit', detail: 'Tomorrow at 10:00 AM', time: '1 day ago', icon: Calendar },
+  ],
+};
+
+const quickActionsByRole = {
+  coordinator: [
+    { label: 'Schedule Visit', icon: Calendar, action: '/schedule', variant: 'default' as const },
+    { label: 'Add Patient', icon: Plus, action: '/patients', variant: 'default' as const },
+    { label: 'Review Docs', icon: FileText, action: '/documentation-review', variant: 'secondary' as const },
+    { label: 'Send Message', icon: Send, action: '/messages', variant: 'secondary' as const },
+  ],
+  caregiver: [
+    { label: 'View Schedule', icon: Calendar, action: '/schedule', variant: 'default' as const },
+    { label: 'My Patients', icon: Users, action: '/patients', variant: 'default' as const },
+    { label: 'Record Vitals', icon: Activity, action: '/vitals', variant: 'secondary' as const },
+    { label: 'Messages', icon: Send, action: '/messages', variant: 'secondary' as const },
+  ],
+  patient: [
+    { label: 'My Schedule', icon: Calendar, action: '/patient/schedule', variant: 'default' as const },
+    { label: 'Health Records', icon: Activity, action: '/patient/vitals', variant: 'default' as const },
+    { label: 'Care Team', icon: Users, action: '/patient/care-team', variant: 'secondary' as const },
+    { label: 'Messages', icon: Send, action: '/messages', variant: 'secondary' as const },
+  ],
+};
+
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -47,6 +90,8 @@ export default function Dashboard() {
 
   const stats = statsByRole[user.role] || [];
   const dashboardTitle = titlesByRole[user.role] || 'Dashboard';
+  const recentActivity = recentActivityByRole[user.role] || [];
+  const quickActions = quickActionsByRole[user.role] || [];
 
   return (
     <DashboardLayout>
@@ -80,15 +125,42 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="p-6">
             <h3 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
-            <div className="h-64 flex items-center justify-center text-muted-foreground">
-              Activity feed coming soon...
+            <div className="space-y-4">
+              {recentActivity.map((activity) => {
+                const Icon = activity.icon;
+                return (
+                  <div key={activity.id} className="flex items-start gap-3 pb-4 border-b border-border last:border-0 last:pb-0">
+                    <div className="p-2 rounded-lg bg-muted">
+                      <Icon className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground">{activity.action}</p>
+                      <p className="text-sm text-muted-foreground truncate">{activity.detail}</p>
+                    </div>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">{activity.time}</span>
+                  </div>
+                );
+              })}
             </div>
           </Card>
 
           <Card className="p-6">
             <h3 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
-            <div className="h-64 flex items-center justify-center text-muted-foreground">
-              Quick action buttons coming soon...
+            <div className="grid grid-cols-2 gap-3">
+              {quickActions.map((action) => {
+                const Icon = action.icon;
+                return (
+                  <Button
+                    key={action.label}
+                    variant={action.variant}
+                    className="h-auto py-4 flex-col gap-2"
+                    onClick={() => navigate(action.action)}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="text-sm">{action.label}</span>
+                  </Button>
+                );
+              })}
             </div>
           </Card>
         </div>
