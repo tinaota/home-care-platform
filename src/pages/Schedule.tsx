@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Calendar, List } from 'lucide-react';
 import { VisitCard } from '@/components/schedule/VisitCard';
 import { CreateVisitModal } from '@/components/schedule/CreateVisitModal';
 import { VisitDetailModal } from '@/components/schedule/VisitDetailModal';
 import { CaregiverAvailability } from '@/components/schedule/CaregiverAvailability';
+import { ScheduleListView } from '@/components/schedule/ScheduleListView';
 import { mockPatients, mockCaregivers, mockVisits } from '@/data/mockScheduleData';
 import { Visit, CreateVisitFormData } from '@/types/schedule';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 type ViewMode = 'day' | 'week' | 'month';
+type DisplayMode = 'calendar' | 'list';
 
 const timeSlots = Array.from({ length: 13 }, (_, i) => {
   const hour = i + 8; // 8am to 8pm
@@ -34,6 +36,7 @@ const getWeekDates = (baseDate: Date = new Date()) => {
 
 export default function Schedule() {
   const [viewMode, setViewMode] = useState<ViewMode>('week');
+  const [displayMode, setDisplayMode] = useState<DisplayMode>('calendar');
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
@@ -118,32 +121,57 @@ export default function Schedule() {
         {/* Controls Bar */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2">
+            {/* Calendar/List Toggle */}
             <div className="flex border rounded-lg overflow-hidden">
               <Button
-                variant={viewMode === 'day' ? 'default' : 'ghost'}
+                variant={displayMode === 'calendar' ? 'default' : 'ghost'}
                 size="sm"
-                onClick={() => handleViewModeChange('day')}
-                className="rounded-none"
+                onClick={() => setDisplayMode('calendar')}
+                className="rounded-none gap-2"
               >
-                Day
+                <Calendar className="h-4 w-4" />
+                Calendar
               </Button>
               <Button
-                variant={viewMode === 'week' ? 'default' : 'ghost'}
+                variant={displayMode === 'list' ? 'default' : 'ghost'}
                 size="sm"
-                onClick={() => handleViewModeChange('week')}
-                className="rounded-none"
+                onClick={() => setDisplayMode('list')}
+                className="rounded-none gap-2"
               >
-                Week
-              </Button>
-              <Button
-                variant={viewMode === 'month' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => handleViewModeChange('month')}
-                className="rounded-none"
-              >
-                Month
+                <List className="h-4 w-4" />
+                List
               </Button>
             </div>
+
+            {/* Time Period Toggle - Only show in calendar mode */}
+            {displayMode === 'calendar' && (
+              <div className="flex border rounded-lg overflow-hidden ml-2">
+                <Button
+                  variant={viewMode === 'day' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => handleViewModeChange('day')}
+                  className="rounded-none"
+                >
+                  Day
+                </Button>
+                <Button
+                  variant={viewMode === 'week' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => handleViewModeChange('week')}
+                  className="rounded-none"
+                >
+                  Week
+                </Button>
+                <Button
+                  variant={viewMode === 'month' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => handleViewModeChange('month')}
+                  className="rounded-none"
+                >
+                  Month
+                </Button>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 ml-4">
               <Button variant="outline" size="icon" onClick={handlePrevWeek}>
@@ -204,10 +232,18 @@ export default function Schedule() {
           </div>
         </div>
 
-        {/* Calendar Grid with Sidebar */}
-        <div className="flex gap-4">
-          {/* Main Calendar */}
-          <div className="flex-1 bg-card rounded-lg border overflow-hidden">
+        {/* Content Area */}
+        {displayMode === 'list' ? (
+          <ScheduleListView
+            visits={visits}
+            patients={mockPatients}
+            caregivers={mockCaregivers}
+            onVisitClick={handleVisitClick}
+          />
+        ) : (
+          <div className="flex gap-4">
+            {/* Main Calendar */}
+            <div className="flex-1 bg-card rounded-lg border overflow-hidden">
             <div className="overflow-x-auto">
               <div className="inline-block min-w-full">
                 {/* Week Header */}
@@ -267,14 +303,15 @@ export default function Schedule() {
             </div>
           </div>
 
-          {/* Right Sidebar */}
-          <div className="w-80 bg-card rounded-lg border">
-            <CaregiverAvailability
-              caregivers={mockCaregivers}
-              onSelectCaregiver={setSelectedCaregiverId}
-            />
+            {/* Right Sidebar */}
+            <div className="w-80 bg-card rounded-lg border">
+              <CaregiverAvailability
+                caregivers={mockCaregivers}
+                onSelectCaregiver={setSelectedCaregiverId}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <CreateVisitModal
