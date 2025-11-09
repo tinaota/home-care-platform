@@ -22,11 +22,6 @@ export default function Caregivers() {
   const [selectedCaregivers, setSelectedCaregivers] = useState<string[]>([]);
   const [addCaregiverOpen, setAddCaregiverOpen] = useState(false);
 
-  const handleStatusFilterClick = (status: string | null) => {
-    if (status) {
-      setStatusFilter(status);
-    }
-  };
 
   const filteredAndSortedCaregivers = useMemo(() => {
     let filtered = mockCaregivers.filter((caregiver) => {
@@ -124,7 +119,7 @@ export default function Caregivers() {
         </div>
 
         {/* Stats */}
-        <CaregiverStatsBar onStatusFilter={handleStatusFilterClick} />
+        <CaregiverStatsBar />
 
         {/* Filters */}
         <CaregiverFilters
