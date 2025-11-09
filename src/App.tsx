@@ -22,6 +22,8 @@ import VitalsMonitoring from "./pages/VitalsMonitoring";
 import Messages from "./pages/Messages";
 import Patients from "./pages/Patients";
 import PatientProfile from "./pages/PatientProfile";
+import Caregivers from "./pages/Caregivers";
+import CaregiverProfile from "./pages/CaregiverProfile";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -155,6 +157,22 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <PatientProfile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/caregivers"
+              element={
+                <ProtectedRoute>
+                  <Caregivers />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/caregivers/:caregiverId"
+              element={
+                <ProtectedRoute>
+                  <CaregiverProfile />
                 </ProtectedRoute>
               }
             />
