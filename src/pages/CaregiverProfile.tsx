@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -9,10 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { AssignPatientModal } from "@/components/caregivers/AssignPatientModal";
 
 export default function CaregiverProfile() {
   const { caregiverId } = useParams();
   const navigate = useNavigate();
+  const [assignPatientOpen, setAssignPatientOpen] = useState(false);
   const caregiver = mockCaregivers.find((c) => c.id === caregiverId);
   const reviews = mockCaregiverReviews.filter((r) => r.caregiverId === caregiverId);
   const awards = mockCaregiverAwards.filter((a) => a.caregiverId === caregiverId);
@@ -247,7 +250,9 @@ export default function CaregiverProfile() {
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       <span>Current Assignments ({caregiver.assignedPatients})</span>
-                      <Button size="sm" variant="outline">Manage Assignments</Button>
+                      <Button size="sm" variant="outline" onClick={() => setAssignPatientOpen(true)}>
+                        Manage Assignments
+                      </Button>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -480,7 +485,7 @@ export default function CaregiverProfile() {
                 <h3 className="text-lg font-semibold">Assigned Patients</h3>
                 <p className="text-sm text-muted-foreground">{caregiver.assignedPatients} active assignments</p>
               </div>
-              <Button>
+              <Button onClick={() => setAssignPatientOpen(true)}>
                 <Users className="h-4 w-4 mr-2" />
                 Assign New Patient
               </Button>
@@ -700,6 +705,13 @@ export default function CaregiverProfile() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <AssignPatientModal
+        open={assignPatientOpen}
+        onOpenChange={setAssignPatientOpen}
+        caregiverId={caregiver.id}
+        caregiverName={caregiver.fullName}
+      />
     </DashboardLayout>
   );
 }
