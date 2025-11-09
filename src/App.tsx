@@ -24,6 +24,7 @@ import Patients from "./pages/Patients";
 import PatientProfile from "./pages/PatientProfile";
 import Caregivers from "./pages/Caregivers";
 import CaregiverProfile from "./pages/CaregiverProfile";
+import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -173,6 +174,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <CaregiverProfile />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/reports"
+              element={
+                <ProtectedRoute>
+                  <Reports />
                 </ProtectedRoute>
               }
             />
