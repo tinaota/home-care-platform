@@ -10,14 +10,14 @@ export const CaregiverStatsBar = ({ onStatusFilter }: CaregiverStatsBarProps) =>
   const stats = [
     {
       label: "Total Caregivers",
-      value: "18",
+      value: "7",
       icon: Users,
       color: "text-foreground",
       clickable: false,
     },
     {
       label: "Available Now",
-      value: "12",
+      value: "4",
       icon: UserCheck,
       color: "text-green-600",
       badge: "green",
@@ -26,7 +26,7 @@ export const CaregiverStatsBar = ({ onStatusFilter }: CaregiverStatsBarProps) =>
     },
     {
       label: "On Active Visits",
-      value: "4",
+      value: "2",
       icon: Clock,
       color: "text-blue-600",
       badge: "blue",
@@ -35,7 +35,7 @@ export const CaregiverStatsBar = ({ onStatusFilter }: CaregiverStatsBarProps) =>
     },
     {
       label: "Off Duty",
-      value: "2",
+      value: "1",
       icon: UserX,
       color: "text-muted-foreground",
       badge: "gray",
