@@ -81,23 +81,24 @@ export function ScheduleListView({
         return (
           <div key={dateKey}>
             {/* Date Header */}
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 mb-4">
               <div
                 className={cn(
-                  'flex items-center gap-2 px-4 py-2 rounded-lg',
+                  'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg w-full sm:w-auto',
                   isToday ? 'bg-primary text-primary-foreground' : 'bg-muted'
                 )}
               >
-                <Calendar className="w-5 h-5" />
-                <div>
-                  <div className="font-semibold">
+                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-sm sm:text-base truncate">
                     {format(date, 'EEEE, MMMM d, yyyy')}
                   </div>
                   {isToday && <div className="text-xs opacity-90">Today</div>}
                 </div>
+                <Badge variant="secondary" className="sm:hidden">{dateVisits.length}</Badge>
               </div>
-              <div className="flex-1 h-px bg-border" />
-              <Badge variant="secondary">{dateVisits.length} visits</Badge>
+              <div className="hidden sm:block flex-1 h-px bg-border" />
+              <Badge variant="secondary" className="hidden sm:inline-flex">{dateVisits.length} visits</Badge>
             </div>
 
             {/* Visit Cards */}
@@ -114,23 +115,25 @@ export function ScheduleListView({
                     className="cursor-pointer hover:shadow-md transition-shadow"
                     onClick={() => onVisitClick(visit)}
                   >
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-4">
+                    <CardContent className="p-3 sm:p-4">
+                      <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
                         {/* Time */}
-                        <div className="flex flex-col items-center justify-center min-w-[80px] p-3 bg-muted rounded-lg">
-                          <Clock className="w-5 h-5 text-muted-foreground mb-1" />
-                          <div className="font-bold text-lg">{visit.startTime}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {visit.duration} min
+                        <div className="flex sm:flex-col items-center sm:justify-center gap-3 sm:gap-0 w-full sm:w-auto sm:min-w-[80px] p-3 bg-muted rounded-lg">
+                          <Clock className="w-5 h-5 text-muted-foreground sm:mb-1" />
+                          <div className="flex-1 sm:text-center">
+                            <div className="font-bold text-lg">{visit.startTime}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {visit.duration} min
+                            </div>
                           </div>
                         </div>
 
                         {/* Main Content */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-4 mb-3">
-                            <div>
-                              <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-semibold text-lg">{patient.name}</h3>
+                        <div className="flex-1 min-w-0 w-full">
+                          <div className="flex flex-col sm:flex-row items-start justify-between gap-2 sm:gap-4 mb-3">
+                            <div className="w-full sm:w-auto">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <h3 className="font-semibold text-base sm:text-lg">{patient.name}</h3>
                                 <Badge className={getStatusColor(visit.status)} variant="secondary">
                                   {visit.status}
                                 </Badge>
@@ -141,50 +144,50 @@ export function ScheduleListView({
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
                             {/* Patient Info */}
                             <div className="flex items-center gap-2">
-                              <Avatar className="w-8 h-8">
+                              <Avatar className="w-8 h-8 shrink-0">
                                 <AvatarImage src={patient.photo} />
                                 <AvatarFallback>{patient.initials}</AvatarFallback>
                               </Avatar>
-                              <div>
+                              <div className="min-w-0">
                                 <div className="text-muted-foreground text-xs">Patient</div>
-                                <div className="font-medium">{patient.name}</div>
+                                <div className="font-medium truncate">{patient.name}</div>
                               </div>
                             </div>
 
                             {/* Caregiver Info */}
                             <div className="flex items-center gap-2">
-                              <Avatar className="w-8 h-8">
+                              <Avatar className="w-8 h-8 shrink-0">
                                 <AvatarImage src={caregiver.photo} />
                                 <AvatarFallback>{caregiver.initials}</AvatarFallback>
                               </Avatar>
-                              <div>
+                              <div className="min-w-0 flex-1">
                                 <div className="text-muted-foreground text-xs">Caregiver</div>
-                                <div className="font-medium">
+                                <div className="font-medium truncate">
                                   {caregiver.name}
-                                  <Badge variant="secondary" className="ml-2 text-xs">
-                                    {caregiver.credentials}
-                                  </Badge>
                                 </div>
+                                <Badge variant="secondary" className="text-xs mt-0.5">
+                                  {caregiver.credentials}
+                                </Badge>
                               </div>
                             </div>
 
                             {/* Address */}
-                            <div className="flex items-start gap-2 col-span-2">
-                              <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
-                              <div>
+                            <div className="flex items-start gap-2 col-span-1 sm:col-span-2">
+                              <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                              <div className="min-w-0">
                                 <div className="text-muted-foreground text-xs">Location</div>
-                                <div>{patient.address}</div>
+                                <div className="text-sm break-words">{patient.address}</div>
                               </div>
                             </div>
 
                             {/* Notes */}
                             {visit.notes && (
-                              <div className="col-span-2 p-3 bg-muted rounded-lg">
+                              <div className="col-span-1 sm:col-span-2 p-3 bg-muted rounded-lg">
                                 <div className="text-xs text-muted-foreground mb-1">Notes</div>
-                                <div className="text-sm">{visit.notes}</div>
+                                <div className="text-sm break-words">{visit.notes}</div>
                               </div>
                             )}
                           </div>

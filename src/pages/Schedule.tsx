@@ -189,112 +189,119 @@ export default function Schedule() {
         </div>
 
         {/* Controls Bar */}
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2">
-            {/* Calendar/List Toggle */}
-            <div className="flex border rounded-lg overflow-hidden">
-              <Button
-                variant={displayMode === 'calendar' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setDisplayMode('calendar')}
-                className="rounded-none gap-2"
-              >
-                <Calendar className="h-4 w-4" />
-                Calendar
-              </Button>
-              <Button
-                variant={displayMode === 'list' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setDisplayMode('list')}
-                className="rounded-none gap-2"
-              >
-                <List className="h-4 w-4" />
-                List
-              </Button>
+        <div className="space-y-4">
+          {/* Top Row - View Mode & Date Navigation */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              {/* Calendar/List Toggle */}
+              <div className="flex border rounded-lg overflow-hidden">
+                <Button
+                  variant={displayMode === 'calendar' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setDisplayMode('calendar')}
+                  className="rounded-none gap-2 flex-1 sm:flex-initial"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span className="hidden sm:inline">Calendar</span>
+                </Button>
+                <Button
+                  variant={displayMode === 'list' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setDisplayMode('list')}
+                  className="rounded-none gap-2 flex-1 sm:flex-initial"
+                >
+                  <List className="h-4 w-4" />
+                  <span className="hidden sm:inline">List</span>
+                </Button>
+              </div>
+
+              {/* Time Period Toggle - Only show in calendar mode */}
+              {displayMode === 'calendar' && (
+                <div className="flex border rounded-lg overflow-hidden">
+                  <Button
+                    variant={viewMode === 'day' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => handleViewModeChange('day')}
+                    className="rounded-none flex-1 sm:flex-initial"
+                  >
+                    Day
+                  </Button>
+                  <Button
+                    variant={viewMode === 'week' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => handleViewModeChange('week')}
+                    className="rounded-none flex-1 sm:flex-initial"
+                  >
+                    Week
+                  </Button>
+                  <Button
+                    variant={viewMode === 'month' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => handleViewModeChange('month')}
+                    className="rounded-none flex-1 sm:flex-initial"
+                  >
+                    Month
+                  </Button>
+                </div>
+              )}
             </div>
 
-            {/* Time Period Toggle - Only show in calendar mode */}
-            {displayMode === 'calendar' && (
-              <div className="flex border rounded-lg overflow-hidden ml-2">
-                <Button
-                  variant={viewMode === 'day' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => handleViewModeChange('day')}
-                  className="rounded-none"
-                >
-                  Day
-                </Button>
-                <Button
-                  variant={viewMode === 'week' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => handleViewModeChange('week')}
-                  className="rounded-none"
-                >
-                  Week
-                </Button>
-                <Button
-                  variant={viewMode === 'month' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => handleViewModeChange('month')}
-                  className="rounded-none"
-                >
-                  Month
-                </Button>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 ml-4">
-              <Button variant="outline" size="icon" onClick={handlePrev}>
+            {/* Date Navigation */}
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" onClick={handlePrev} className="shrink-0">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <div className="text-sm font-medium min-w-[200px] text-center">
+              <div className="text-xs sm:text-sm font-medium min-w-0 text-center px-2 truncate">
                 {getDateRangeLabel()}
               </div>
-              <Button variant="outline" size="icon" onClick={handleNext}>
+              <Button variant="outline" size="icon" onClick={handleNext} className="shrink-0">
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Select defaultValue="all-caregivers">
-              <SelectTrigger className="w-[150px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-caregivers">All Caregivers</SelectItem>
-                {mockCaregivers.map(c => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {/* Bottom Row - Filters & Actions */}
+          <div className="flex flex-col sm:flex-row items-stretch gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-1 gap-2">
+              <Select defaultValue="all-caregivers">
+                <SelectTrigger className="w-full sm:w-[150px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all-caregivers">All Caregivers</SelectItem>
+                  {mockCaregivers.map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-            <Select defaultValue="all-patients">
-              <SelectTrigger className="w-[150px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-patients">All Patients</SelectItem>
-                {mockPatients.map(p => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <Select defaultValue="all-patients">
+                <SelectTrigger className="w-full sm:w-[150px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all-patients">All Patients</SelectItem>
+                  {mockPatients.map(p => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-            <Select defaultValue="all-types">
-              <SelectTrigger className="w-[150px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all-types">All Visit Types</SelectItem>
-                <SelectItem value="personal-care">Personal Care</SelectItem>
-                <SelectItem value="skilled-nursing">Skilled Nursing</SelectItem>
-                <SelectItem value="therapy">Therapy</SelectItem>
-                <SelectItem value="companion">Companion</SelectItem>
-              </SelectContent>
-            </Select>
+              <Select defaultValue="all-types">
+                <SelectTrigger className="w-full sm:w-[150px] col-span-2 sm:col-span-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all-types">All Visit Types</SelectItem>
+                  <SelectItem value="personal-care">Personal Care</SelectItem>
+                  <SelectItem value="skilled-nursing">Skilled Nursing</SelectItem>
+                  <SelectItem value="therapy">Therapy</SelectItem>
+                  <SelectItem value="companion">Companion</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-            <Button onClick={() => setCreateModalOpen(true)} className="gap-2">
+            <Button onClick={() => setCreateModalOpen(true)} className="gap-2 w-full sm:w-auto">
               <Plus className="h-4 w-4" />
               Create Visit
             </Button>
@@ -310,11 +317,11 @@ export default function Schedule() {
             onVisitClick={handleVisitClick}
           />
         ) : (
-          <div className="flex gap-4">
+          <div className="flex flex-col lg:flex-row gap-4">
             {/* Main Calendar */}
             <div className="flex-1 bg-card rounded-lg border overflow-hidden">
               <div className="overflow-x-auto">
-                <div className="inline-block min-w-full">
+                <div className="inline-block min-w-full min-w-[600px] sm:min-w-full">
                   {/* Day View */}
                   {viewMode === 'day' && (
                     <>
@@ -502,34 +509,36 @@ export default function Schedule() {
             </div>
 
             {/* Right Sidebar */}
-            <div className="w-80 space-y-4">
-              <div className="bg-card rounded-lg border">
-                <CaregiverAvailability
+            <div className="w-full lg:w-80 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                <div className="bg-card rounded-lg border">
+                  <CaregiverAvailability
+                    caregivers={mockCaregivers}
+                    onSelectCaregiver={setSelectedCaregiverId}
+                  />
+                </div>
+                
+                <InProgressVisits
+                  visits={visits}
+                  patients={mockPatients}
                   caregivers={mockCaregivers}
-                  onSelectCaregiver={setSelectedCaregiverId}
+                  onVisitClick={handleVisitClick}
+                />
+                
+                <PendingVisits
+                  visits={visits}
+                  patients={mockPatients}
+                  caregivers={mockCaregivers}
+                  onVisitClick={handleVisitClick}
+                />
+                
+                <CompletedVisits
+                  visits={visits}
+                  patients={mockPatients}
+                  caregivers={mockCaregivers}
+                  onVisitClick={handleVisitClick}
                 />
               </div>
-              
-              <InProgressVisits
-                visits={visits}
-                patients={mockPatients}
-                caregivers={mockCaregivers}
-                onVisitClick={handleVisitClick}
-              />
-              
-              <PendingVisits
-                visits={visits}
-                patients={mockPatients}
-                caregivers={mockCaregivers}
-                onVisitClick={handleVisitClick}
-              />
-              
-              <CompletedVisits
-                visits={visits}
-                patients={mockPatients}
-                caregivers={mockCaregivers}
-                onVisitClick={handleVisitClick}
-              />
             </div>
           </div>
         )}
