@@ -12,7 +12,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       <TopNav />
       <div className="flex w-full">
         <Sidebar />
-        <main className="flex-1 p-8">
+        <main className="flex-1 p-4 md:p-6 lg:p-8">
           <div className="max-w-[1400px] mx-auto">
             {children}
           </div>

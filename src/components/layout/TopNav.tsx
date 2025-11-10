@@ -42,18 +42,18 @@ export function TopNav() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card">
-      <div className="flex h-16 items-center justify-between px-6">
-        <div className="flex items-center gap-4">
+      <div className="flex h-16 items-center justify-between px-4 md:px-6">
+        <div className="flex items-center gap-2 md:gap-4">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">CS</span>
             </div>
-            <span className="font-bold text-xl text-foreground">CareSync</span>
+            <span className="font-bold text-lg md:text-xl text-foreground">CareSync</span>
           </div>
         </div>
 
-        <div className="flex-1 max-w-xl mx-8">
-          <div className="relative">
+        <div className="hidden lg:flex flex-1 max-w-xl mx-8">
+          <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search patients, caregivers, or documents..."
@@ -62,7 +62,7 @@ export function TopNav() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
           <button className="relative p-2 hover:bg-accent rounded-lg transition-colors">
             <Bell className="h-5 w-5 text-foreground" />
             <span className="absolute top-1 right-1 h-4 w-4 bg-destructive rounded-full text-[10px] text-destructive-foreground flex items-center justify-center">

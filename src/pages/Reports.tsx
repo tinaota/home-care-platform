@@ -135,16 +135,16 @@ export default function Reports() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-start">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Reports & Analytics</h1>
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">Reports & Analytics</h1>
             <p className="text-muted-foreground">
               Performance insights and operational metrics
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <Select value={timeRange} onValueChange={setTimeRange}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Select time range" />
               </SelectTrigger>
               <SelectContent>
@@ -156,7 +156,7 @@ export default function Reports() {
               </SelectContent>
             </Select>
             <Select value={selectedCaregiver} onValueChange={setSelectedCaregiver}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Select caregiver" />
               </SelectTrigger>
               <SelectContent>
@@ -167,7 +167,7 @@ export default function Reports() {
                 <SelectItem value="cg-004">Emily Rodriguez</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={() => handleExport("all")}>
+            <Button onClick={() => handleExport("all")} className="w-full sm:w-auto">
               <Download className="h-4 w-4 mr-2" />
               Export All
             </Button>
@@ -206,11 +206,11 @@ export default function Reports() {
 
         {/* Reports Tabs */}
         <Tabs defaultValue="visits" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="visits">Visit Completion</TabsTrigger>
-            <TabsTrigger value="satisfaction">Patient Satisfaction</TabsTrigger>
-            <TabsTrigger value="documentation">Documentation</TabsTrigger>
-            <TabsTrigger value="caregivers">Caregiver Performance</TabsTrigger>
+          <TabsList className="w-full justify-start overflow-x-auto flex-nowrap">
+            <TabsTrigger value="visits" className="whitespace-nowrap">Visit Completion</TabsTrigger>
+            <TabsTrigger value="satisfaction" className="whitespace-nowrap">Patient Satisfaction</TabsTrigger>
+            <TabsTrigger value="documentation" className="whitespace-nowrap">Documentation</TabsTrigger>
+            <TabsTrigger value="caregivers" className="whitespace-nowrap">Caregiver Performance</TabsTrigger>
           </TabsList>
 
           <TabsContent value="visits" className="space-y-4">
@@ -242,7 +242,7 @@ export default function Reports() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <Card>
                 <CardHeader>
                   <CardTitle>Visit Type Distribution</CardTitle>
@@ -341,7 +341,7 @@ export default function Reports() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Card>
                 <CardContent className="p-6">
                   <div className="text-center">
@@ -424,7 +424,7 @@ export default function Reports() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <Card>
                 <CardHeader>
                   <CardTitle>Documentation Stats</CardTitle>

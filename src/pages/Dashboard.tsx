@@ -95,12 +95,12 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6 md:space-y-8">
         <div>
-          <h1 className="text-4xl font-bold text-foreground">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground">
             Welcome, {user.name}
           </h1>
-          <p className="text-muted-foreground mt-2 text-lg">{dashboardTitle}</p>
+          <p className="text-muted-foreground mt-2 text-base md:text-lg">{dashboardTitle}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

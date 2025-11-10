@@ -17,8 +17,13 @@ import {
   Heart,
   ChevronLeft,
   ChevronRight,
+  Menu,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const navigationByRole = {
   coordinator: [
@@ -55,36 +60,68 @@ const navigationByRole = {
 export function Sidebar() {
   const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   if (!user) return null;
 
   const navigation = navigationByRole[user.role] || [];
 
+  const NavigationContent = () => (
+    <nav className="space-y-1 px-2">
+      {navigation.map((item) => {
+        const Icon = item.icon;
+        return (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            onClick={() => isMobile && setMobileOpen(false)}
+            className="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+            activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+          >
+            <Icon className="h-5 w-5 flex-shrink-0" />
+            {!collapsed && <span>{item.title}</span>}
+          </NavLink>
+        );
+      })}
+    </nav>
+  );
+
+  // Mobile version
+  if (isMobile) {
+    return (
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="fixed bottom-4 left-4 z-50 h-14 w-14 rounded-full shadow-lg md:hidden bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            <Menu className="h-6 w-6" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-60 p-0">
+          <div className="flex flex-col h-full py-4">
+            <div className="flex-1 overflow-y-auto">
+              <NavigationContent />
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Desktop version
   return (
     <aside
       className={cn(
-        'sticky top-16 h-[calc(100vh-4rem)] border-r bg-card transition-all duration-300',
+        'sticky top-16 h-[calc(100vh-4rem)] border-r bg-card transition-all duration-300 hidden md:block',
         collapsed ? 'w-16' : 'w-60'
       )}
     >
       <div className="flex flex-col h-full">
         <div className="flex-1 py-4 overflow-y-auto">
-          <nav className="space-y-1 px-2">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  className="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
-                  activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                >
-                  <Icon className="h-5 w-5 flex-shrink-0" />
-                  {!collapsed && <span>{item.title}</span>}
-                </NavLink>
-              );
-            })}
-          </nav>
+          <NavigationContent />
         </div>
 
         <div className="p-2 border-t">

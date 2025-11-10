@@ -1,6 +1,14 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { User, Shield, Bell, Palette, Lock, Settings as SettingsIcon, Users, Plug, FileText, HelpCircle, MessageSquare, Info } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface SettingsSidebarProps {
   activeSection: string;
@@ -10,6 +18,7 @@ interface SettingsSidebarProps {
 
 export function SettingsSidebar({ activeSection, onSectionChange, userRole }: SettingsSidebarProps) {
   const isAdminOrCoordinator = userRole === 'admin' || userRole === 'coordinator';
+  const isMobile = useIsMobile();
 
   const personalSettings = [
     { id: 'profile', label: 'My Profile', icon: User },
@@ -33,6 +42,33 @@ export function SettingsSidebar({ activeSection, onSectionChange, userRole }: Se
     { id: 'about', label: 'About CareSync', icon: Info },
   ];
 
+  const allSettings = [
+    ...personalSettings,
+    ...(isAdminOrCoordinator ? organizationSettings : []),
+    ...helpSupport,
+  ];
+
+  // Mobile version - dropdown select
+  if (isMobile) {
+    return (
+      <div className="mb-4">
+        <Select value={activeSection} onValueChange={onSectionChange}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Select setting" />
+          </SelectTrigger>
+          <SelectContent>
+            {allSettings.map((item) => (
+              <SelectItem key={item.id} value={item.id}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
+
+  // Desktop version - sidebar
   return (
     <aside className="w-[280px] border-r bg-card h-full overflow-y-auto">
       <div className="p-4 space-y-6">

@@ -107,12 +107,12 @@ export default function Caregivers() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Caregivers</h1>
+            <h1 className="text-2xl md:text-3xl font-bold mb-2">Caregivers</h1>
             <p className="text-muted-foreground">Manage your care team</p>
           </div>
-          <Button onClick={() => setAddCaregiverOpen(true)}>
+          <Button onClick={() => setAddCaregiverOpen(true)} className="w-full sm:w-auto">
             <Plus className="h-4 w-4 mr-2" />
             Add New Caregiver
           </Button>
@@ -143,9 +143,9 @@ export default function Caregivers() {
 
         {/* Bulk Actions */}
         {selectedCaregivers.length > 0 && (
-          <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+          <div className="flex flex-col gap-3 p-4 bg-muted rounded-lg md:flex-row md:items-center md:gap-4">
             <Badge>{selectedCaregivers.length} caregivers selected</Badge>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm">Send Message</Button>
               <Button variant="outline" size="sm">Assign to Patients</Button>
               <Button variant="outline" size="sm">Schedule Training</Button>

@@ -113,14 +113,14 @@ export default function Settings() {
 
   return (
     <DashboardLayout>
-      <div className="flex h-[calc(100vh-4rem)]">
+      <div className="flex flex-col md:flex-row">
         <SettingsSidebar
           activeSection={activeSection}
           onSectionChange={setActiveSection}
           userRole={user.role}
         />
         <div className="flex-1 overflow-y-auto">
-          <div className="p-6 max-w-5xl">{renderSection()}</div>
+          <div className="p-4 md:p-6 max-w-5xl">{renderSection()}</div>
         </div>
       </div>
     </DashboardLayout>
