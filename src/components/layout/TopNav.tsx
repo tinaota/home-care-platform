@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import logo from '@/assets/caresync-logo.jpg';
 
 export function TopNav() {
   const { user, logout } = useAuth();
@@ -45,8 +46,8 @@ export function TopNav() {
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-2 md:gap-4">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">CS</span>
+            <div className="h-10 w-10 rounded-lg overflow-hidden flex items-center justify-center bg-primary">
+              <img src={logo} alt="CareSync" className="h-full w-full object-cover" />
             </div>
             <span className="font-bold text-lg md:text-xl text-foreground">CareSync</span>
           </div>
