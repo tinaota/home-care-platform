@@ -1,4 +1,4 @@
-import { Bell, Search, ChevronDown } from 'lucide-react';
+import { Bell, Search, ChevronDown, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -12,9 +12,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import logo from '@/assets/caresync-logo.jpg';
 
-export function TopNav() {
+interface TopNavProps {
+  onMobileMenuToggle?: () => void;
+}
+
+export function TopNav({ onMobileMenuToggle }: TopNavProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -45,6 +50,16 @@ export function TopNav() {
     <header className="sticky top-0 z-50 w-full border-b bg-card">
       <div className="flex h-16 items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-2 md:gap-4">
+          {onMobileMenuToggle && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              onClick={onMobileMenuToggle}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+          )}
           <div className="flex items-center gap-2">
             <div className="h-10 w-10 rounded-lg overflow-hidden flex items-center justify-center bg-primary">
               <img src={logo} alt="CareSync" className="h-full w-full object-cover" />

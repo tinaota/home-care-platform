@@ -57,11 +57,20 @@ const navigationByRole = {
   ],
 };
 
-export function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
+}
+
+export function Sidebar({ mobileOpen: externalMobileOpen, onMobileOpenChange }: SidebarProps = {}) {
   const { user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
   const isMobile = useIsMobile();
+
+  // Use external control if provided, otherwise use internal state
+  const mobileOpen = externalMobileOpen !== undefined ? externalMobileOpen : internalMobileOpen;
+  const setMobileOpen = onMobileOpenChange || setInternalMobileOpen;
 
   if (!user) return null;
 
@@ -91,15 +100,6 @@ export function Sidebar() {
   if (isMobile) {
     return (
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="fixed bottom-4 left-4 z-50 h-14 w-14 rounded-full shadow-lg md:hidden bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
-        </SheetTrigger>
         <SheetContent side="left" className="w-60 p-0">
           <div className="flex flex-col h-full py-4">
             <div className="flex-1 overflow-y-auto">
