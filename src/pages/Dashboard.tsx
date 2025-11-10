@@ -58,7 +58,7 @@ const quickActionsByRole = {
   coordinator: [
     { label: 'Schedule Visit', icon: Calendar, action: '/schedule', variant: 'default' as const },
     { label: 'Add Patient', icon: Plus, action: '/patients', variant: 'default' as const },
-    { label: 'Review Docs', icon: FileText, action: '/documentation-review', variant: 'secondary' as const },
+    { label: 'Review Docs', icon: FileText, action: '/documentation', variant: 'secondary' as const },
     { label: 'Send Message', icon: Send, action: '/messages', variant: 'secondary' as const },
   ],
   caregiver: [
