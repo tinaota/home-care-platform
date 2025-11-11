@@ -21,7 +21,7 @@ export default function CaregiverSchedule() {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [dateFilter, setDateFilter] = useState<DateFilter>('today');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [visits, setVisits] = useState<CaregiverVisit[]>(mockCaregiverVisits);
+  const [visits, setVisits] = useState<CaregiverVisit[]>(mockCaregiverVisits.slice(0, 5));
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const [checkOutModalOpen, setCheckOutModalOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<CaregiverVisit | null>(null);
