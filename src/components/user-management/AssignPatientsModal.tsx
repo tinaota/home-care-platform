@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Users, Loader2 } from 'lucide-react';
+import { Users, Loader2, Search } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Patient {
@@ -34,6 +35,7 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
   const [assignedPatients, setAssignedPatients] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -81,6 +83,17 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
       setLoading(false);
     }
   };
+
+  const filteredPatients = useMemo(() => {
+    if (!searchQuery.trim()) return patients;
+    
+    const query = searchQuery.toLowerCase();
+    return patients.filter((patient) => {
+      const name = patient.profiles?.full_name?.toLowerCase() || '';
+      const email = patient.profiles?.email?.toLowerCase() || '';
+      return name.includes(query) || email.includes(query);
+    });
+  }, [patients, searchQuery]);
 
   const handleTogglePatient = (patientId: string) => {
     const newAssigned = new Set(assignedPatients);
@@ -177,14 +190,28 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
           </div>
         ) : (
           <>
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search patients by name or email..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+
             <ScrollArea className="flex-1 -mx-6 px-6 md:pr-4">
               <div className="space-y-3 pb-4">
                 {patients.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
                     No patients available
                   </div>
+                ) : filteredPatients.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No patients found matching "{searchQuery}"
+                  </div>
                 ) : (
-                  patients.map((patient) => (
+                  filteredPatients.map((patient) => (
                     <div
                       key={patient.id}
                       className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors"
