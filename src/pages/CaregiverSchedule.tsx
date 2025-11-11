@@ -32,6 +32,8 @@ export default function CaregiverSchedule() {
   const [selectedVisit, setSelectedVisit] = useState<any | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [completedCount, setCompletedCount] = useState(0);
+  const [remainingCount, setRemainingCount] = useState(0);
   const pageSize = 5;
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export default function CaregiverSchedule() {
     try {
       setLoading(true);
       
-      // Fetch total count first
+      // Fetch total count
       const { count, error: countError } = await supabase
         .from('visits')
         .select('*', { count: 'exact', head: true })
@@ -54,6 +56,17 @@ export default function CaregiverSchedule() {
 
       if (countError) throw countError;
       setTotalCount(count || 0);
+
+      // Fetch completed count
+      const { count: completedCountData, error: completedError } = await supabase
+        .from('visits')
+        .select('*', { count: 'exact', head: true })
+        .eq('caregiver_id', user.id)
+        .eq('status', 'completed');
+
+      if (completedError) throw completedError;
+      setCompletedCount(completedCountData || 0);
+      setRemainingCount((count || 0) - (completedCountData || 0));
 
       // For calendar view, fetch all visits without pagination
       // For list view, use pagination
@@ -99,9 +112,10 @@ export default function CaregiverSchedule() {
     day: 'numeric'
   });
 
-  const totalVisits = visits.length;
-  const completedVisits = visits.filter(v => v.status === 'completed').length;
-  const remainingVisits = totalVisits - completedVisits;
+  // Use counts from database for accurate totals
+  const totalVisits = totalCount;
+  const completedVisits = completedCount;
+  const remainingVisits = remainingCount;
   const totalHours = visits.reduce((acc, v) => {
     const start = new Date(v.scheduled_start);
     const end = new Date(v.scheduled_end);
