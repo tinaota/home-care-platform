@@ -160,11 +160,11 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            Assign Patients to {caregiverName}
+          <DialogTitle className="flex items-center gap-2 text-lg md:text-xl">
+            <Users className="h-5 w-5 flex-shrink-0" />
+            <span className="truncate">Assign Patients to {caregiverName}</span>
           </DialogTitle>
           <DialogDescription>
             Select which patients this caregiver should be assigned to
@@ -177,8 +177,8 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
           </div>
         ) : (
           <>
-            <ScrollArea className="max-h-[400px] pr-4">
-              <div className="space-y-3">
+            <ScrollArea className="flex-1 -mx-6 px-6 md:pr-4">
+              <div className="space-y-3 pb-4">
                 {patients.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
                     No patients available
@@ -187,21 +187,22 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
                   patients.map((patient) => (
                     <div
                       key={patient.id}
-                      className="flex items-center space-x-3 p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors"
+                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/5 transition-colors"
                     >
                       <Checkbox
                         id={patient.id}
                         checked={assignedPatients.has(patient.id)}
                         onCheckedChange={() => handleTogglePatient(patient.id)}
+                        className="mt-1"
                       />
                       <label
                         htmlFor={patient.id}
-                        className="flex-1 cursor-pointer"
+                        className="flex-1 cursor-pointer min-w-0"
                       >
-                        <div className="font-medium text-foreground">
+                        <div className="font-medium text-foreground truncate">
                           {patient.profiles?.full_name || 'Unknown Patient'}
                         </div>
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-sm text-muted-foreground truncate">
                           {patient.profiles?.email || 'No email'}
                         </div>
                       </label>
@@ -211,11 +212,20 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
               </div>
             </ScrollArea>
 
-            <div className="flex justify-end gap-3 pt-4">
-              <Button variant="outline" onClick={onClose} disabled={saving}>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-4 border-t">
+              <Button 
+                variant="outline" 
+                onClick={onClose} 
+                disabled={saving}
+                className="w-full sm:w-auto"
+              >
                 Cancel
               </Button>
-              <Button onClick={handleSave} disabled={saving}>
+              <Button 
+                onClick={handleSave} 
+                disabled={saving}
+                className="w-full sm:w-auto"
+              >
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Assignments
               </Button>

@@ -162,10 +162,10 @@ export function UsersRoles() {
             {users.map((user) => (
               <div
                 key={user.id}
-                className="flex items-center justify-between p-4 rounded-lg border bg-card"
+                className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-lg border bg-card"
               >
-                <div className="flex items-center gap-3">
-                  <Avatar>
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <Avatar className="flex-shrink-0">
                     <AvatarImage src={user.avatar_url || ''} />
                     <AvatarFallback>
                       {user.full_name
@@ -174,62 +174,70 @@ export function UsersRoles() {
                         .join('')}
                     </AvatarFallback>
                   </Avatar>
-                  <div>
-                    <p className="font-medium">{user.full_name}</p>
-                    <p className="text-sm text-muted-foreground">{user.email}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium truncate">{user.full_name}</p>
+                    <p className="text-sm text-muted-foreground truncate">{user.email}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {user.roles.map((role) => (
-                    <Badge key={role} variant={getRoleBadgeVariant(role)} className="gap-1">
-                      {getRoleIcon(role)}
-                      {role}
-                      <button
-                        onClick={() => removeRole(user.id, role)}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 flex-shrink-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {user.roles.map((role) => (
+                      <Badge key={role} variant={getRoleBadgeVariant(role)} className="gap-1">
+                        {getRoleIcon(role)}
+                        <span className="hidden sm:inline">{role}</span>
+                        <span className="sm:hidden">{role.charAt(0).toUpperCase()}</span>
+                        <button
+                          onClick={() => removeRole(user.id, role)}
+                          disabled={updating === user.id}
+                          className="ml-1 hover:text-destructive"
+                        >
+                          ×
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!user.roles.includes('coordinator') && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => assignRole(user.id, 'coordinator')}
                         disabled={updating === user.id}
-                        className="ml-1 hover:text-destructive"
+                        className="text-xs"
                       >
-                        ×
-                      </button>
-                    </Badge>
-                  ))}
+                        <Shield className="h-3 w-3 sm:mr-1" />
+                        <span className="hidden sm:inline">Coordinator</span>
+                      </Button>
+                    )}
 
-                  {!user.roles.includes('coordinator') && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => assignRole(user.id, 'coordinator')}
-                      disabled={updating === user.id}
-                    >
-                      <Shield className="h-3 w-3 mr-1" />
-                      Coordinator
-                    </Button>
-                  )}
+                    {!user.roles.includes('caregiver') && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => assignRole(user.id, 'caregiver')}
+                        disabled={updating === user.id}
+                        className="text-xs"
+                      >
+                        <Heart className="h-3 w-3 sm:mr-1" />
+                        <span className="hidden sm:inline">Caregiver</span>
+                      </Button>
+                    )}
 
-                  {!user.roles.includes('caregiver') && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => assignRole(user.id, 'caregiver')}
-                      disabled={updating === user.id}
-                    >
-                      <Heart className="h-3 w-3 mr-1" />
-                      Caregiver
-                    </Button>
-                  )}
-
-                  {!user.roles.includes('patient') && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => assignRole(user.id, 'patient')}
-                      disabled={updating === user.id}
-                    >
-                      <UsersIcon className="h-3 w-3 mr-1" />
-                      Patient
-                    </Button>
-                  )}
+                    {!user.roles.includes('patient') && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => assignRole(user.id, 'patient')}
+                        disabled={updating === user.id}
+                        className="text-xs"
+                      >
+                        <UsersIcon className="h-3 w-3 sm:mr-1" />
+                        <span className="hidden sm:inline">Patient</span>
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -253,10 +261,10 @@ export function UsersRoles() {
               .map((caregiver) => (
                 <div
                   key={caregiver.id}
-                  className="flex items-center justify-between p-4 rounded-lg border bg-card"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg border bg-card"
                 >
-                  <div className="flex items-center gap-3">
-                    <Avatar>
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <Avatar className="flex-shrink-0">
                       <AvatarImage src={caregiver.avatar_url || ''} />
                       <AvatarFallback>
                         {caregiver.full_name
@@ -265,8 +273,8 @@ export function UsersRoles() {
                           .join('')}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <p className="font-medium">{caregiver.full_name}</p>
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{caregiver.full_name}</p>
                       <p className="text-sm text-muted-foreground">Caregiver</p>
                     </div>
                   </div>
@@ -275,6 +283,7 @@ export function UsersRoles() {
                     size="sm"
                     variant="outline"
                     onClick={() => openAssignModal(caregiver.id, caregiver.full_name)}
+                    className="w-full sm:w-auto"
                   >
                     <UserCog className="h-4 w-4 mr-2" />
                     Assign Patients
