@@ -42,6 +42,33 @@ export default function CaregiverSchedule() {
     }
   }, [user, currentPage, viewMode]);
 
+  // Real-time subscription for visit updates
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel('visits-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
+          schema: 'public',
+          table: 'visits',
+          filter: `caregiver_id=eq.${user.id}`,
+        },
+        (payload) => {
+          console.log('Real-time visit update:', payload);
+          // Refetch data when any change occurs
+          fetchVisitsAndPatients();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
+
   const fetchVisitsAndPatients = async () => {
     if (!user) return;
     
