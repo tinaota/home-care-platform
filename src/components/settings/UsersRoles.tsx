@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AssignPatientsModal } from '@/components/user-management/AssignPatientsModal';
 import { InviteUserModal } from './InviteUserModal';
-import { UserPlus, Shield, Users as UsersIcon, Heart, UserCog } from 'lucide-react';
+import { UserPlus, Shield, Users as UsersIcon, Heart, UserCog, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 
 type UserRole = 'coordinator' | 'caregiver' | 'patient';
@@ -97,6 +97,24 @@ export function UsersRoles() {
     } catch (error: any) {
       toast.error('Failed to remove role');
       console.error('Error removing role:', error);
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  const sendPasswordReset = async (email: string, name: string) => {
+    try {
+      setUpdating(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+
+      if (error) throw error;
+
+      toast.success(`Password reset email sent to ${name}`);
+    } catch (error: any) {
+      toast.error('Failed to send password reset email');
+      console.error('Error sending password reset:', error);
     } finally {
       setUpdating(null);
     }
@@ -199,6 +217,18 @@ export function UsersRoles() {
                       </Badge>
                     ))}
                   </div>
+
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => sendPasswordReset(user.email, user.full_name)}
+                    disabled={updating === user.email}
+                    className="text-xs"
+                    title="Send password reset email"
+                  >
+                    <Mail className="h-3 w-3 sm:mr-1" />
+                    <span className="hidden sm:inline">Reset Password</span>
+                  </Button>
 
                   <div className="flex flex-wrap items-center gap-2">
                     {!user.roles.includes('coordinator') && (
