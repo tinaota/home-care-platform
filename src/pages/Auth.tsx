@@ -183,8 +183,13 @@ export default function Auth() {
       if (updateError) {
         setError(updateError.message);
       } else {
-        // Password updated successfully, redirect to dashboard
-        navigate('/dashboard');
+        // Password updated successfully, show success and redirect to login
+        setIsSettingPassword(false);
+        setResetSuccess(true);
+        setNewPassword('');
+        setConfirmPassword('');
+        // Clear URL hash
+        window.history.replaceState(null, '', '/auth');
       }
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -220,17 +225,26 @@ export default function Auth() {
             </Alert>
           )}
 
-          {resetSuccess && (
+          {resetSuccess && !isSettingPassword && (
             <Alert className="mb-6 bg-green-50 border-green-200">
               <AlertCircle className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800">
-                Password reset email sent! Check your inbox for further instructions.
+                {showResetPassword 
+                  ? 'Password reset email sent! Check your inbox for further instructions.'
+                  : 'Password updated successfully! You can now login with your new password.'}
               </AlertDescription>
             </Alert>
           )}
 
           {isSettingPassword ? (
             <div className="space-y-4">
+              <div className="text-center mb-6">
+                <h2 className="text-xl font-semibold">Set New Password</h2>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Enter your new password below
+                </p>
+              </div>
+              
               <form onSubmit={handleUpdatePassword} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="new-password">New Password</Label>
@@ -265,7 +279,7 @@ export default function Auth() {
                 </div>
 
                 <Button type="submit" className="w-full" size="lg" disabled={loading}>
-                  {loading ? 'Updating...' : 'Update Password'}
+                  {loading ? 'Updating...' : 'Set New Password'}
                 </Button>
               </form>
             </div>
