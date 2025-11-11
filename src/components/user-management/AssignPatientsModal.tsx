@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Users, Loader2, Search } from 'lucide-react';
+import { Users, Loader2, Search, Clock, Activity } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Patient {
@@ -15,6 +16,8 @@ interface Patient {
     full_name: string;
     email: string;
   } | null;
+  activeVisitsCount?: number;
+  upcomingVisitsCount?: number;
 }
 
 interface AssignedPatient {
@@ -62,6 +65,33 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
 
       if (patientsError) throw patientsError;
 
+      // Fetch visit counts for each patient
+      const now = new Date().toISOString();
+      const { data: visitsData } = await supabase
+        .from('visits')
+        .select('patient_id, status, scheduled_start')
+        .in('status', ['scheduled', 'in-progress', 'checked-in']);
+
+      // Count active and upcoming visits per patient
+      const visitCounts = (visitsData || []).reduce((acc, visit) => {
+        if (!acc[visit.patient_id]) {
+          acc[visit.patient_id] = { active: 0, upcoming: 0 };
+        }
+        if (visit.status === 'in-progress' || visit.status === 'checked-in') {
+          acc[visit.patient_id].active++;
+        } else if (visit.status === 'scheduled') {
+          acc[visit.patient_id].upcoming++;
+        }
+        return acc;
+      }, {} as Record<string, { active: number; upcoming: number }>);
+
+      // Attach visit counts to patients
+      const patientsWithStatus = (patientsData || []).map(patient => ({
+        ...patient,
+        activeVisitsCount: visitCounts[patient.id]?.active || 0,
+        upcomingVisitsCount: visitCounts[patient.id]?.upcoming || 0,
+      }));
+
       // Fetch current assignments for this caregiver
       const { data: assignmentsData, error: assignmentsError } = await supabase
         .from('caregiver_patients')
@@ -71,7 +101,7 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
 
       if (assignmentsError) throw assignmentsError;
 
-      setPatients(patientsData || []);
+      setPatients(patientsWithStatus);
       setAssignedPatients(new Set((assignmentsData || []).map(a => a.patient_id)));
     } catch (error: any) {
       toast({
@@ -226,8 +256,27 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
                         htmlFor={patient.id}
                         className="flex-1 cursor-pointer min-w-0"
                       >
-                        <div className="font-medium text-foreground truncate">
-                          {patient.profiles?.full_name || 'Unknown Patient'}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <div className="font-medium text-foreground truncate">
+                            {patient.profiles?.full_name || 'Unknown Patient'}
+                          </div>
+                          {patient.activeVisitsCount! > 0 && (
+                            <Badge variant="destructive" className="text-xs gap-1">
+                              <Activity className="h-3 w-3" />
+                              Busy
+                            </Badge>
+                          )}
+                          {patient.activeVisitsCount === 0 && patient.upcomingVisitsCount! > 0 && (
+                            <Badge variant="secondary" className="text-xs gap-1">
+                              <Clock className="h-3 w-3" />
+                              {patient.upcomingVisitsCount} upcoming
+                            </Badge>
+                          )}
+                          {patient.activeVisitsCount === 0 && patient.upcomingVisitsCount === 0 && (
+                            <Badge variant="outline" className="text-xs">
+                              Available
+                            </Badge>
+                          )}
                         </div>
                         <div className="text-sm text-muted-foreground truncate">
                           {patient.profiles?.email || 'No email'}
