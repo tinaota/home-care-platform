@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertCircle } from 'lucide-react';
 import { z } from 'zod';
+import logo from '@/assets/caresync-logo.jpg';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -201,9 +202,11 @@ export default function Auth() {
       <div className="w-full max-w-md">
         <div className="bg-card rounded-lg shadow-lg p-8">
           <div className="flex flex-col items-center mb-8">
-            <div className="h-16 w-16 rounded-lg bg-primary flex items-center justify-center mb-4">
-              <span className="text-primary-foreground font-bold text-2xl">CS</span>
-            </div>
+            <img 
+              src={logo} 
+              alt="CareSync" 
+              className="h-16 w-16 rounded-lg mb-4 object-cover"
+            />
             <h1 className="text-2xl font-bold text-foreground">Welcome to CareSync</h1>
             <p className="text-muted-foreground mt-2">
               {showResetPassword ? 'Reset your password' : 'Sign in to continue'}
