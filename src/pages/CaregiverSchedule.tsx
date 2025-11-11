@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { VisitCard } from '@/components/caregiver/VisitCard';
 import { CheckInModal } from '@/components/caregiver/CheckInModal';
 import { CheckOutModal } from '@/components/caregiver/CheckOutModal';
+import { CaregiverCalendarView } from '@/components/caregiver/CaregiverCalendarView';
 import { CaregiverVisit } from '@/types/caregiver';
 import { CheckCircle, Clock, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
@@ -37,7 +38,7 @@ export default function CaregiverSchedule() {
     if (user) {
       fetchVisitsAndPatients();
     }
-  }, [user, currentPage]);
+  }, [user, currentPage, viewMode]);
 
   const fetchVisitsAndPatients = async () => {
     if (!user) return;
@@ -54,13 +55,19 @@ export default function CaregiverSchedule() {
       if (countError) throw countError;
       setTotalCount(count || 0);
 
-      // Fetch visits assigned to this caregiver with pagination
-      const { data: visitsData, error: visitsError } = await supabase
+      // For calendar view, fetch all visits without pagination
+      // For list view, use pagination
+      const isCalendarMode = viewMode === 'calendar';
+      
+      const query = supabase
         .from('visits')
         .select('*')
         .eq('caregiver_id', user.id)
-        .order('scheduled_start', { ascending: true })
-        .range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
+        .order('scheduled_start', { ascending: true });
+
+      const { data: visitsData, error: visitsError } = isCalendarMode
+        ? await query
+        : await query.range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
 
       if (visitsError) throw visitsError;
 
@@ -176,13 +183,8 @@ export default function CaregiverSchedule() {
   };
 
   const handleViewModeChange = (mode: ViewMode) => {
-    if (mode === 'calendar') {
-      toast.info('Coming soon', {
-        description: 'Calendar view will be available soon.'
-      });
-      return;
-    }
     setViewMode(mode);
+    setCurrentPage(1); // Reset pagination when switching views
   };
 
   return (
@@ -291,87 +293,105 @@ export default function CaregiverSchedule() {
           </div>
         </div>
 
-        {/* Visit List */}
-        <div className="space-y-4">
-          {loading ? (
-            <Card className="p-12 text-center">
-              <p className="text-lg text-muted-foreground">Loading visits...</p>
-            </Card>
-          ) : filteredVisits.length > 0 ? (
-            filteredVisits.map((visit, index) => {
-              const patient = patients.find(p => p.id === visit.patient_id);
-              if (!patient) return null;
+        {/* Calendar or List View */}
+        {viewMode === 'calendar' ? (
+          <div className="space-y-4">
+            {loading ? (
+              <Card className="p-12 text-center">
+                <p className="text-lg text-muted-foreground">Loading visits...</p>
+              </Card>
+            ) : (
+              <CaregiverCalendarView
+                visits={visits}
+                patients={patients}
+                onVisitClick={handleViewDetails}
+                onContactPatient={handleContactPatient}
+                onGetDirections={handleGetDirections}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {loading ? (
+              <Card className="p-12 text-center">
+                <p className="text-lg text-muted-foreground">Loading visits...</p>
+              </Card>
+            ) : filteredVisits.length > 0 ? (
+              filteredVisits.map((visit, index) => {
+                const patient = patients.find(p => p.id === visit.patient_id);
+                if (!patient) return null;
 
-              // Convert DB visit to CaregiverVisit format
-              const caregiverVisit: CaregiverVisit = {
-                id: visit.id,
-                patientId: visit.patient_id,
-                date: new Date(visit.scheduled_start),
-                startTime: new Date(visit.scheduled_start).toLocaleTimeString('en-US', { 
-                  hour: '2-digit', 
-                  minute: '2-digit',
-                  hour12: false 
-                }),
-                endTime: new Date(visit.scheduled_end).toLocaleTimeString('en-US', { 
-                  hour: '2-digit', 
-                  minute: '2-digit',
-                  hour12: false 
-                }),
-                duration: (new Date(visit.scheduled_end).getTime() - new Date(visit.scheduled_start).getTime()) / (1000 * 60),
-                visitType: visit.visit_type || 'Personal Care',
-                status: visit.status === 'completed' ? 'completed' : 'upcoming',
-                specialInstructions: visit.notes || '',
-                accessNotes: ''
-              };
+                // Convert DB visit to CaregiverVisit format
+                const caregiverVisit: CaregiverVisit = {
+                  id: visit.id,
+                  patientId: visit.patient_id,
+                  date: new Date(visit.scheduled_start),
+                  startTime: new Date(visit.scheduled_start).toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: false 
+                  }),
+                  endTime: new Date(visit.scheduled_end).toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: false 
+                  }),
+                  duration: (new Date(visit.scheduled_end).getTime() - new Date(visit.scheduled_start).getTime()) / (1000 * 60),
+                  visitType: visit.visit_type || 'Personal Care',
+                  status: visit.status === 'completed' ? 'completed' : 'upcoming',
+                  specialInstructions: visit.notes || '',
+                  accessNotes: ''
+                };
 
-              const patientInfo = {
-                id: patient.id,
-                name: patient.profiles?.full_name || 'Unknown Patient',
-                initials: patient.profiles?.full_name?.split(' ').map((n: string) => n[0]).join('') || '??',
-                age: patient.date_of_birth ? new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear() : 0,
-                gender: 'Unknown',
-                address: patient.address || '',
-                phone: patient.phone || '',
-                allergies: [],
-                medications: [],
-                diagnoses: {
-                  primary: '',
-                  secondary: [],
-                  specialNotes: []
-                },
-                emergencyContacts: [],
-                carePlan: {
-                  personalCare: [],
-                  medication: [],
-                  mealPrep: [],
-                  housekeeping: [],
-                  other: [],
-                  equipmentNeeded: []
-                }
-              };
+                const patientInfo = {
+                  id: patient.id,
+                  name: patient.profiles?.full_name || 'Unknown Patient',
+                  initials: patient.profiles?.full_name?.split(' ').map((n: string) => n[0]).join('') || '??',
+                  age: patient.date_of_birth ? new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear() : 0,
+                  gender: 'Unknown',
+                  address: patient.address || '',
+                  phone: patient.phone || '',
+                  allergies: [],
+                  medications: [],
+                  diagnoses: {
+                    primary: '',
+                    secondary: [],
+                    specialNotes: []
+                  },
+                  emergencyContacts: [],
+                  carePlan: {
+                    personalCare: [],
+                    medication: [],
+                    mealPrep: [],
+                    housekeeping: [],
+                    other: [],
+                    equipmentNeeded: []
+                  }
+                };
 
-              return (
-                <VisitCard
-                  key={visit.id}
-                  visit={caregiverVisit}
-                  patient={patientInfo}
-                  isNextVisit={index === nextVisitIndex}
-                  onCheckIn={() => handleCheckIn(caregiverVisit)}
-                  onViewDetails={() => handleViewDetails(caregiverVisit)}
-                  onContactPatient={() => handleContactPatient(visit)}
-                  onGetDirections={() => handleGetDirections(visit)}
-                />
-              );
-            })
-          ) : (
-            <Card className="p-12 text-center">
-              <p className="text-lg text-muted-foreground">No visits found</p>
-            </Card>
-          )}
-        </div>
+                return (
+                  <VisitCard
+                    key={visit.id}
+                    visit={caregiverVisit}
+                    patient={patientInfo}
+                    isNextVisit={index === nextVisitIndex}
+                    onCheckIn={() => handleCheckIn(caregiverVisit)}
+                    onViewDetails={() => handleViewDetails(caregiverVisit)}
+                    onContactPatient={() => handleContactPatient(visit)}
+                    onGetDirections={() => handleGetDirections(visit)}
+                  />
+                );
+              })
+            ) : (
+              <Card className="p-12 text-center">
+                <p className="text-lg text-muted-foreground">No visits found</p>
+              </Card>
+            )}
+          </div>
+        )}
 
-        {/* Pagination */}
-        {totalCount > pageSize && (
+        {/* Pagination - only show in list view */}
+        {viewMode === 'list' && totalCount > pageSize && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t pt-4">
             <p className="text-sm text-muted-foreground">
               Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, totalCount)} of {totalCount} visits
