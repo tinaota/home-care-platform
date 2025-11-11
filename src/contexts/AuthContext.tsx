@@ -52,16 +52,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from('user_roles')
           .select('role')
           .eq('user_id', userId)
-          .maybeSingle();
+          .single();
 
         if (!mounted) return;
 
         if (roleError) {
           console.error('Role fetch error:', roleError);
+          console.error('Failed to fetch role, forcing logout');
+          await supabase.auth.signOut();
+          setUser(null);
+          setLoading(false);
+          return;
         }
 
-        const userRole = (roleData?.role as UserRole) || 'patient';
-        console.log('Setting user with role:', userRole);
+        const userRole = (roleData?.role as UserRole);
+        console.log('Setting user with role:', userRole, 'for user:', userId);
 
         setUser({
           id: userId,
