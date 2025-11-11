@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Users, Loader2, Search, Clock, Activity } from 'lucide-react';
+import { Users, Loader2, Search, Clock, Activity, Filter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Patient {
@@ -39,6 +40,7 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'available' | 'busy'>('all');
 
   useEffect(() => {
     if (isOpen) {
@@ -115,15 +117,27 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
   };
 
   const filteredPatients = useMemo(() => {
-    if (!searchQuery.trim()) return patients;
+    let filtered = patients;
     
-    const query = searchQuery.toLowerCase();
-    return patients.filter((patient) => {
-      const name = patient.profiles?.full_name?.toLowerCase() || '';
-      const email = patient.profiles?.email?.toLowerCase() || '';
-      return name.includes(query) || email.includes(query);
-    });
-  }, [patients, searchQuery]);
+    // Filter by search query
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter((patient) => {
+        const name = patient.profiles?.full_name?.toLowerCase() || '';
+        const email = patient.profiles?.email?.toLowerCase() || '';
+        return name.includes(query) || email.includes(query);
+      });
+    }
+    
+    // Filter by availability status
+    if (availabilityFilter === 'available') {
+      filtered = filtered.filter(p => p.activeVisitsCount === 0 && p.upcomingVisitsCount === 0);
+    } else if (availabilityFilter === 'busy') {
+      filtered = filtered.filter(p => (p.activeVisitsCount || 0) > 0);
+    }
+    
+    return filtered;
+  }, [patients, searchQuery, availabilityFilter]);
 
   const handleTogglePatient = (patientId: string) => {
     const newAssigned = new Set(assignedPatients);
@@ -220,14 +234,28 @@ export function AssignPatientsModal({ isOpen, onClose, caregiverId, caregiverNam
           </div>
         ) : (
           <>
-            <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search patients by name or email..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search patients by name or email..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              
+              <Select value={availabilityFilter} onValueChange={(value: any) => setAvailabilityFilter(value)}>
+                <SelectTrigger className="w-full sm:w-[180px] bg-background">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent className="bg-background border shadow-lg z-50">
+                  <SelectItem value="all">All Patients</SelectItem>
+                  <SelectItem value="available">Available Only</SelectItem>
+                  <SelectItem value="busy">Busy Only</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <ScrollArea className="flex-1 -mx-6 px-6 md:pr-4">
