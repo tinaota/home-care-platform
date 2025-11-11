@@ -30,17 +30,21 @@ export default function Auth() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/dashboard', { replace: true });
-    }
-
-    // Check if this is a password reset callback
+    // Check if this is a password reset callback FIRST
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const type = hashParams.get('type');
+    
     if (type === 'recovery') {
       setIsSettingPassword(true);
+      console.log('Password reset mode activated');
+      return; // Don't redirect if we're in password reset mode
     }
-  }, [isAuthenticated, navigate]);
+
+    // Only redirect if authenticated and NOT in password reset mode
+    if (isAuthenticated && !isSettingPassword) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, navigate, isSettingPassword]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
