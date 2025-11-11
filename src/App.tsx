@@ -60,7 +60,7 @@ const App = () => (
             <Route
               path="/my-schedule"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['caregiver']}>
                   <CaregiverSchedule />
                 </ProtectedRoute>
               }
@@ -92,7 +92,7 @@ const App = () => (
             <Route
               path="/patient/dashboard"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['patient']}>
                   <PatientDashboard />
                 </ProtectedRoute>
               }
@@ -100,7 +100,7 @@ const App = () => (
             <Route
               path="/patient/schedule"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['patient']}>
                   <PatientSchedule />
                 </ProtectedRoute>
               }
@@ -108,7 +108,7 @@ const App = () => (
             <Route
               path="/patient/vitals"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['patient']}>
                   <PatientVitals />
                 </ProtectedRoute>
               }
@@ -124,7 +124,7 @@ const App = () => (
             <Route
               path="/care-team"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['patient']}>
                   <CareTeam />
                 </ProtectedRoute>
               }
