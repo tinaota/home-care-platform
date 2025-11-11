@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AssignPatientsModal } from '@/components/user-management/AssignPatientsModal';
+import { InviteUserModal } from './InviteUserModal';
 import { UserPlus, Shield, Users as UsersIcon, Heart, UserCog } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -23,6 +24,7 @@ export function UsersRoles() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
   const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [selectedCaregiver, setSelectedCaregiver] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
@@ -152,7 +154,7 @@ export function UsersRoles() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold">All Users</h3>
-            <Button size="sm">
+            <Button size="sm" onClick={() => setInviteModalOpen(true)}>
               <UserPlus className="h-4 w-4 mr-2" />
               Invite User
             </Button>
@@ -344,6 +346,12 @@ export function UsersRoles() {
           caregiverName={selectedCaregiver.name}
         />
       )}
+
+      <InviteUserModal
+        isOpen={inviteModalOpen}
+        onClose={() => setInviteModalOpen(false)}
+        onSuccess={fetchUsers}
+      />
     </div>
   );
 }
