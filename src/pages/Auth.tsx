@@ -268,29 +268,26 @@ export default function Auth() {
                 <div className="mt-6 p-4 bg-muted/50 rounded-lg border border-border">
                   <h3 className="text-sm font-semibold text-foreground mb-2">Demo Account</h3>
                   <p className="text-xs text-muted-foreground mb-3">
-                    Use this account for testing
+                    Quick test account - reset password to access
                   </p>
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-2 text-xs mb-3">
                     <div className="flex justify-between items-center">
                       <span className="text-muted-foreground">Email:</span>
-                      <code className="bg-background px-2 py-1 rounded text-foreground">tinaota87@outlook.com</code>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Password:</span>
-                      <code className="bg-background px-2 py-1 rounded text-foreground">Use password reset</code>
+                      <code className="bg-background px-2 py-1 rounded text-foreground text-xs">tinaota87@outlook.com</code>
                     </div>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="w-full mt-3"
+                    className="w-full"
                     onClick={() => {
-                      setEmail('tinaota87@outlook.com');
+                      setResetEmail('tinaota87@outlook.com');
+                      setShowResetPassword(true);
                       setError('');
                     }}
                   >
-                    Fill Demo Email
+                    Reset Demo Password
                   </Button>
                 </div>
               </TabsContent>
