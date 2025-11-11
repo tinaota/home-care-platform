@@ -264,6 +264,35 @@ export default function Auth() {
                     {loading ? 'Logging in...' : 'Login'}
                   </Button>
                 </form>
+
+                <div className="mt-6 p-4 bg-muted/50 rounded-lg border border-border">
+                  <h3 className="text-sm font-semibold text-foreground mb-2">Demo Account</h3>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Use this account for testing
+                  </p>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Email:</span>
+                      <code className="bg-background px-2 py-1 rounded text-foreground">tinaota87@outlook.com</code>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Password:</span>
+                      <code className="bg-background px-2 py-1 rounded text-foreground">Use password reset</code>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full mt-3"
+                    onClick={() => {
+                      setEmail('tinaota87@outlook.com');
+                      setError('');
+                    }}
+                  >
+                    Fill Demo Email
+                  </Button>
+                </div>
               </TabsContent>
 
               <TabsContent value="signup">
