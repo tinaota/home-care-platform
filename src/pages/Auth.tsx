@@ -34,17 +34,20 @@ export default function Auth() {
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const type = hashParams.get('type');
     
+    console.log('Auth page loaded, hash type:', type);
+    
     if (type === 'recovery') {
-      setIsSettingPassword(true);
       console.log('Password reset mode activated');
+      setIsSettingPassword(true);
       return; // Don't redirect if we're in password reset mode
     }
 
-    // Only redirect if authenticated and NOT in password reset mode
-    if (isAuthenticated && !isSettingPassword) {
+    // Only redirect if authenticated
+    if (isAuthenticated) {
+      console.log('User authenticated, redirecting to dashboard');
       navigate('/dashboard', { replace: true });
     }
-  }, [isAuthenticated, navigate, isSettingPassword]);
+  }, [isAuthenticated, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
