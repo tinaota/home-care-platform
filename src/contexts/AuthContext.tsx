@@ -9,6 +9,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [allRoles, setAllRoles] = useState<UserRole[]>([]);
+  const [activeRole, setActiveRole] = useState<UserRole | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -47,12 +49,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        // Fetch user role
-        const { data: roleData, error: roleError } = await supabase
+        // Fetch user roles (all of them)
+        const { data: rolesData, error: roleError } = await supabase
           .from('user_roles')
           .select('role')
-          .eq('user_id', userId)
-          .single();
+          .eq('user_id', userId);
 
         if (!mounted) return;
 
@@ -65,14 +66,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        const userRole = (roleData?.role as UserRole);
-        console.log('Setting user with role:', userRole, 'for user:', userId);
+        const userRoles = (rolesData?.map(r => r.role) as UserRole[]) || [];
+        const primaryRole = userRoles[0] || 'patient';
+        console.log('Setting user with roles:', userRoles, 'for user:', userId);
 
+        setAllRoles(userRoles);
+        setActiveRole(primaryRole);
         setUser({
           id: userId,
           email: profile.email,
           name: profile.full_name,
-          role: userRole,
+          role: primaryRole,
         });
       } catch (error) {
         console.error('Profile fetch error:', error);
@@ -175,8 +179,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const switchRole = (role: UserRole) => {
+    if (allRoles.includes(role)) {
+      setActiveRole(role);
+      if (user) {
+        setUser({ ...user, role });
+      }
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      login, 
+      logout, 
+      isAuthenticated: !!user,
+      allRoles,
+      activeRole,
+      switchRole
+    }}>
       {children}
     </AuthContext.Provider>
   );

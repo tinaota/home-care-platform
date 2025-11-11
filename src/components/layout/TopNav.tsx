@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/caresync-logo.jpg';
+import { RoleSwitcher } from './RoleSwitcher';
 
 interface TopNavProps {
   onMobileMenuToggle?: () => void;
@@ -79,6 +80,8 @@ export function TopNav({ onMobileMenuToggle }: TopNavProps) {
         </div>
 
         <div className="flex items-center gap-2 md:gap-4">
+          <RoleSwitcher />
+          
           <button className="relative p-2 hover:bg-accent rounded-lg transition-colors">
             <Bell className="h-5 w-5 text-foreground" />
             <span className="absolute top-1 right-1 h-4 w-4 bg-destructive rounded-full text-[10px] text-destructive-foreground flex items-center justify-center">

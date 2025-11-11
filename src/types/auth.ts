@@ -12,4 +12,7 @@ export interface AuthContextType {
   login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   isAuthenticated: boolean;
+  allRoles: UserRole[];
+  activeRole: UserRole | null;
+  switchRole: (role: UserRole) => void;
 }
