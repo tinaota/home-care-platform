@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { z } from 'zod';
 import {
   Dialog,
   DialogContent,
@@ -13,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, Loader2, Shield, Heart, Users as UsersIcon } from 'lucide-react';
+import { Mail, Loader2, Shield, Heart, Users as UsersIcon, AlertCircle } from 'lucide-react';
 
 interface InviteUserModalProps {
   isOpen: boolean;
@@ -23,12 +24,19 @@ interface InviteUserModalProps {
 
 type UserRole = 'coordinator' | 'caregiver' | 'patient';
 
+const inviteSchema = z.object({
+  email: z.string().email('Please enter a valid email address').max(255, 'Email must be less than 255 characters'),
+  fullName: z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name must be less than 100 characters'),
+});
+
 export function InviteUserModal({ isOpen, onClose, onSuccess }: InviteUserModalProps) {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [selectedRoles, setSelectedRoles] = useState<Set<UserRole>>(new Set(['patient']));
   const [loading, setLoading] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [nameError, setNameError] = useState('');
 
   const handleRoleToggle = (role: UserRole) => {
     const newRoles = new Set(selectedRoles);
@@ -41,12 +49,20 @@ export function InviteUserModal({ isOpen, onClose, onSuccess }: InviteUserModalP
   };
 
   const handleInvite = async () => {
-    if (!email.trim() || !fullName.trim()) {
-      toast({
-        title: 'Missing Information',
-        description: 'Please provide both email and full name',
-        variant: 'destructive',
-      });
+    // Clear previous errors
+    setEmailError('');
+    setNameError('');
+
+    // Validate input
+    const validation = inviteSchema.safeParse({
+      email: email.trim(),
+      fullName: fullName.trim(),
+    });
+
+    if (!validation.success) {
+      const errors = validation.error.flatten().fieldErrors;
+      if (errors.email) setEmailError(errors.email[0]);
+      if (errors.fullName) setNameError(errors.fullName[0]);
       return;
     }
 
@@ -61,6 +77,21 @@ export function InviteUserModal({ isOpen, onClose, onSuccess }: InviteUserModalP
 
     try {
       setLoading(true);
+
+      // Check for duplicate email
+      const { data: existingProfile, error: checkError } = await supabase
+        .from('profiles')
+        .select('email')
+        .eq('email', email.trim().toLowerCase())
+        .maybeSingle();
+
+      if (checkError) throw checkError;
+
+      if (existingProfile) {
+        setEmailError('This email is already registered in the system');
+        setLoading(false);
+        return;
+      }
 
       // Create user with Supabase Auth
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
@@ -98,16 +129,24 @@ export function InviteUserModal({ isOpen, onClose, onSuccess }: InviteUserModalP
       // Reset form
       setEmail('');
       setFullName('');
+      setEmailError('');
+      setNameError('');
       setSelectedRoles(new Set(['patient']));
       onSuccess();
       onClose();
     } catch (error: any) {
-      console.error('Invite error:', error);
-      toast({
-        title: 'Invitation Failed',
-        description: error.message || 'Failed to invite user',
-        variant: 'destructive',
-      });
+      // Check for specific Supabase auth errors
+      if (error.message?.includes('User already registered')) {
+        setEmailError('This email is already registered');
+      } else if (error.message?.includes('Invalid email')) {
+        setEmailError('Please enter a valid email address');
+      } else {
+        toast({
+          title: 'Invitation Failed',
+          description: error.message || 'Failed to invite user',
+          variant: 'destructive',
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -134,9 +173,19 @@ export function InviteUserModal({ isOpen, onClose, onSuccess }: InviteUserModalP
               type="email"
               placeholder="user@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailError('');
+              }}
               disabled={loading}
+              className={emailError ? 'border-destructive' : ''}
             />
+            {emailError && (
+              <div className="flex items-center gap-2 text-sm text-destructive">
+                <AlertCircle className="h-4 w-4" />
+                <span>{emailError}</span>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -146,9 +195,19 @@ export function InviteUserModal({ isOpen, onClose, onSuccess }: InviteUserModalP
               type="text"
               placeholder="John Doe"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                setNameError('');
+              }}
               disabled={loading}
+              className={nameError ? 'border-destructive' : ''}
             />
+            {nameError && (
+              <div className="flex items-center gap-2 text-sm text-destructive">
+                <AlertCircle className="h-4 w-4" />
+                <span>{nameError}</span>
+              </div>
+            )}
           </div>
 
           <div className="space-y-3">
