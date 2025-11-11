@@ -56,7 +56,7 @@ export default function Patients() {
       if (assignmentsError) throw assignmentsError;
 
       // Fetch caregiver profiles
-      const caregiverIds = assignmentsData?.map((a) => a.caregiver_id) || [];
+      const caregiverIds = [...new Set(assignmentsData?.map((a) => a.caregiver_id) || [])];
       const { data: caregiversData, error: caregiversError } = await supabase
         .from('profiles')
         .select('id, full_name, email')
@@ -64,13 +64,27 @@ export default function Patients() {
 
       if (caregiversError) throw caregiversError;
 
+      // Group assignments by patient_id for multiple caregivers
+      const assignmentsByPatient = (assignmentsData || []).reduce((acc, assignment) => {
+        if (!acc[assignment.patient_id]) {
+          acc[assignment.patient_id] = [];
+        }
+        acc[assignment.patient_id].push(assignment);
+        return acc;
+      }, {} as Record<string, typeof assignmentsData>);
+
       // Transform the data to match the expected format
       const transformedPatients = (patientsData || []).map((patient) => {
-        const assignment = assignmentsData?.find((a) => a.patient_id === patient.id);
-        const caregiver = assignment
-          ? caregiversData?.find((c) => c.id === assignment.caregiver_id)
-          : null;
-        const caregiverName = caregiver?.full_name || 'Unassigned';
+        const patientAssignments = assignmentsByPatient[patient.id] || [];
+        const caregiverNames = patientAssignments
+          .map((assignment) => {
+            const caregiver = caregiversData?.find((c) => c.id === assignment.caregiver_id);
+            return caregiver?.full_name;
+          })
+          .filter(Boolean)
+          .join(', ');
+        
+        const primaryCaregiverId = patientAssignments[0]?.caregiver_id;
         
         // Calculate age from date_of_birth
         const age = patient.date_of_birth
@@ -100,8 +114,8 @@ export default function Patients() {
           email: patient.profiles?.email || '',
           status: 'active', // Default status since table doesn't have this field
           care_level: 'medium', // Default care level
-          primary_caregiver_id: assignment?.caregiver_id,
-          primary_caregiver_name: caregiverName,
+          primary_caregiver_id: primaryCaregiverId,
+          primary_caregiver_name: caregiverNames || 'Unassigned',
           primary_diagnosis: Array.isArray(patient.medical_conditions) && patient.medical_conditions.length > 0
             ? patient.medical_conditions[0]
             : '',
