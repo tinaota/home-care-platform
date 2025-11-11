@@ -29,12 +29,15 @@ export default function CaregiverSchedule() {
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const [checkOutModalOpen, setCheckOutModalOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<any | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 5;
 
   useEffect(() => {
     if (user) {
       fetchVisitsAndPatients();
     }
-  }, [user]);
+  }, [user, currentPage]);
 
   const fetchVisitsAndPatients = async () => {
     if (!user) return;
@@ -42,13 +45,22 @@ export default function CaregiverSchedule() {
     try {
       setLoading(true);
       
-      // Fetch visits assigned to this caregiver (limit to 5)
+      // Fetch total count first
+      const { count, error: countError } = await supabase
+        .from('visits')
+        .select('*', { count: 'exact', head: true })
+        .eq('caregiver_id', user.id);
+
+      if (countError) throw countError;
+      setTotalCount(count || 0);
+
+      // Fetch visits assigned to this caregiver with pagination
       const { data: visitsData, error: visitsError } = await supabase
         .from('visits')
         .select('*')
         .eq('caregiver_id', user.id)
         .order('scheduled_start', { ascending: true })
-        .limit(5);
+        .range((currentPage - 1) * pageSize, currentPage * pageSize - 1);
 
       if (visitsError) throw visitsError;
 
@@ -249,7 +261,10 @@ export default function CaregiverSchedule() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as DateFilter)}>
+            <Select value={dateFilter} onValueChange={(v) => {
+              setDateFilter(v as DateFilter);
+              setCurrentPage(1);
+            }}>
               <SelectTrigger className="w-[130px]">
                 <SelectValue />
               </SelectTrigger>
@@ -260,7 +275,10 @@ export default function CaregiverSchedule() {
               </SelectContent>
             </Select>
 
-            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+            <Select value={statusFilter} onValueChange={(v) => {
+              setStatusFilter(v as StatusFilter);
+              setCurrentPage(1);
+            }}>
               <SelectTrigger className="w-[130px]">
                 <SelectValue />
               </SelectTrigger>
@@ -351,6 +369,51 @@ export default function CaregiverSchedule() {
             </Card>
           )}
         </div>
+
+        {/* Pagination */}
+        {totalCount > pageSize && (
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t pt-4">
+            <p className="text-sm text-muted-foreground">
+              Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, totalCount)} of {totalCount} visits
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </Button>
+              <div className="hidden sm:flex items-center gap-1">
+                {Array.from({ length: Math.ceil(totalCount / pageSize) }, (_, i) => i + 1).map(page => (
+                  <Button
+                    key={page}
+                    variant={currentPage === page ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setCurrentPage(page)}
+                    className="w-10"
+                  >
+                    {page}
+                  </Button>
+                ))}
+              </div>
+              <div className="sm:hidden">
+                <span className="text-sm text-muted-foreground px-2">
+                  Page {currentPage} of {Math.ceil(totalCount / pageSize)}
+                </span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(p => Math.min(Math.ceil(totalCount / pageSize), p + 1))}
+                disabled={currentPage === Math.ceil(totalCount / pageSize)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <CheckInModal
