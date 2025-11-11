@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
@@ -6,7 +6,8 @@ import { PatientStatsBar } from '@/components/patients/PatientStatsBar';
 import { PatientSearchBar } from '@/components/patients/PatientSearchBar';
 import { PatientCard } from '@/components/patients/PatientCard';
 import { PatientsList } from '@/components/patients/PatientsList';
-import { mockPatients, getPatientStats } from '@/data/mockPatientsData';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 export default function Patients() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,12 +16,132 @@ export default function Patients() {
   const [sortBy, setSortBy] = useState('name-asc');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedPatients, setSelectedPatients] = useState<string[]>([]);
+  const [patients, setPatients] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    total: 0,
+    active: 0,
+    pending: 0,
+    discharged: 0,
+  });
 
-  const stats = getPatientStats();
+  useEffect(() => {
+    fetchPatients();
+  }, []);
+
+  const fetchPatients = async () => {
+    try {
+      setLoading(true);
+
+      // Fetch patients with their profiles
+      const { data: patientsData, error: patientsError } = await supabase
+        .from('patients')
+        .select(`
+          *,
+          profiles:user_id (
+            full_name,
+            email,
+            avatar_url
+          )
+        `);
+
+      if (patientsError) throw patientsError;
+
+      // Fetch caregiver assignments for all patients
+      const { data: assignmentsData, error: assignmentsError } = await supabase
+        .from('caregiver_patients')
+        .select('patient_id, caregiver_id, is_active')
+        .eq('is_active', true);
+
+      if (assignmentsError) throw assignmentsError;
+
+      // Fetch caregiver profiles
+      const caregiverIds = assignmentsData?.map((a) => a.caregiver_id) || [];
+      const { data: caregiversData, error: caregiversError } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .in('id', caregiverIds);
+
+      if (caregiversError) throw caregiversError;
+
+      // Transform the data to match the expected format
+      const transformedPatients = (patientsData || []).map((patient) => {
+        const assignment = assignmentsData?.find((a) => a.patient_id === patient.id);
+        const caregiver = assignment
+          ? caregiversData?.find((c) => c.id === assignment.caregiver_id)
+          : null;
+        const caregiverName = caregiver?.full_name || 'Unassigned';
+        
+        // Calculate age from date_of_birth
+        const age = patient.date_of_birth
+          ? new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear()
+          : 0;
+
+        // Get initials from full_name
+        const initials = patient.profiles?.full_name
+          ? patient.profiles.full_name
+              .split(' ')
+              .map((n: string) => n[0])
+              .join('')
+              .toUpperCase()
+          : '??';
+
+        return {
+          id: patient.id,
+          user_id: patient.user_id,
+          full_name: patient.profiles?.full_name || 'Unknown Patient',
+          date_of_birth: patient.date_of_birth || '',
+          age: age,
+          gender: 'Other',
+          mrn: `MR-${patient.id.slice(0, 8)}`,
+          initials: initials,
+          address: patient.address || '',
+          phone: patient.phone || '',
+          email: patient.profiles?.email || '',
+          status: 'active', // Default status since table doesn't have this field
+          care_level: 'medium', // Default care level
+          primary_caregiver_id: assignment?.caregiver_id,
+          primary_caregiver_name: caregiverName,
+          primary_diagnosis: Array.isArray(patient.medical_conditions) && patient.medical_conditions.length > 0
+            ? patient.medical_conditions[0]
+            : '',
+          medical_conditions: Array.isArray(patient.medical_conditions) ? patient.medical_conditions : [],
+          allergies: Array.isArray(patient.allergies) ? patient.allergies : [],
+          medications: Array.isArray(patient.medications) ? patient.medications : [],
+          emergency_contact_name: patient.emergency_contact_name || '',
+          emergency_contact_phone: patient.emergency_contact_phone || '',
+          emergency_contact_relationship: '',
+          admission_date: patient.created_at,
+          total_visits: 0, // Would need to query visits table
+          alert_count: 0,
+          care_plan: patient.care_plan || '',
+          fall_risk: false,
+          dnr_status: false,
+          notes: [],
+        };
+      });
+
+      setPatients(transformedPatients);
+
+      // Calculate stats
+      const statsData = {
+        total: transformedPatients.length,
+        active: transformedPatients.filter((p) => p.status === 'active').length,
+        pending: transformedPatients.filter((p) => p.status === 'pending').length,
+        discharged: transformedPatients.filter((p) => p.status === 'discharged').length,
+      };
+      setStats(statsData);
+    } catch (error) {
+      console.error('Error fetching patients:', error);
+      toast.error('Failed to load patients');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Filter and sort patients
   const filteredPatients = useMemo(() => {
-    let filtered = [...mockPatients];
+    let filtered = [...patients];
 
     // Apply status filter
     if (statusFilter !== 'all') {
@@ -65,7 +186,7 @@ export default function Patients() {
     });
 
     return filtered;
-  }, [searchTerm, statusFilter, careLevelFilter, sortBy]);
+  }, [patients, searchTerm, statusFilter, careLevelFilter, sortBy]);
 
   const handleStatusFilterChange = (status: string) => {
     setStatusFilter(status);
@@ -122,7 +243,7 @@ export default function Patients() {
         {/* Results Count */}
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            Showing {filteredPatients.length} of {mockPatients.length} patients
+            {loading ? 'Loading...' : `Showing ${filteredPatients.length} of ${patients.length} patients`}
           </p>
           {selectedPatients.length > 0 && (
             <p className="text-sm text-primary font-medium">
@@ -132,7 +253,11 @@ export default function Patients() {
         </div>
 
         {/* Patients Grid/List */}
-        {viewMode === 'grid' ? (
+        {loading ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">Loading patients...</p>
+          </div>
+        ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredPatients.map((patient) => (
               <PatientCard key={patient.id} patient={patient} />
@@ -148,7 +273,7 @@ export default function Patients() {
         )}
 
         {/* Empty State */}
-        {filteredPatients.length === 0 && (
+        {!loading && filteredPatients.length === 0 && (
           <div className="text-center py-12">
             <p className="text-muted-foreground">No patients found</p>
           </div>
