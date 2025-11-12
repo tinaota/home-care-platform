@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -11,17 +11,77 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AssignPatientModal } from "@/components/caregivers/AssignPatientModal";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function CaregiverProfile() {
   const { caregiverId } = useParams();
   const navigate = useNavigate();
   const [assignPatientOpen, setAssignPatientOpen] = useState(false);
+  const [assignedPatientsCount, setAssignedPatientsCount] = useState(0);
+  const [assignedPatientsData, setAssignedPatientsData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  
   const caregiver = mockCaregivers.find((c) => c.id === caregiverId);
   const reviews = mockCaregiverReviews.filter((r) => r.caregiverId === caregiverId);
   const awards = mockCaregiverAwards.filter((a) => a.caregiverId === caregiverId);
-  const assignedPatients = mockCaregiverPatients.filter((p) => 
-    ['1', '2', '3', '4', '5', '6', '7', '8'].includes(p.id)
-  ).slice(0, caregiver?.assignedPatients || 0);
+
+  useEffect(() => {
+    if (caregiverId) {
+      fetchAssignedPatients();
+    }
+  }, [caregiverId]);
+
+  const fetchAssignedPatients = async () => {
+    try {
+      setLoading(true);
+      
+      // Get active patient assignments for this caregiver
+      const { data: assignments, error: assignmentsError } = await supabase
+        .from('caregiver_patients')
+        .select(`
+          patient_id,
+          patients (
+            id,
+            profiles:user_id (
+              full_name,
+              email
+            )
+          )
+        `)
+        .eq('caregiver_id', caregiverId)
+        .eq('is_active', true);
+
+      if (assignmentsError) throw assignmentsError;
+
+      setAssignedPatientsCount(assignments?.length || 0);
+
+      // Transform the data for display
+      const patientsData = (assignments || []).map((assignment: any) => {
+        const patient = assignment.patients;
+        const fullName = patient?.profiles?.full_name || 'Unknown Patient';
+        const initials = fullName
+          .split(' ')
+          .map((n: string) => n[0])
+          .join('')
+          .toUpperCase();
+
+        return {
+          id: patient?.id,
+          name: fullName,
+          initials: initials,
+          email: patient?.profiles?.email || '',
+        };
+      });
+
+      setAssignedPatientsData(patientsData);
+    } catch (error) {
+      console.error('Error fetching assigned patients:', error);
+      setAssignedPatientsCount(0);
+      setAssignedPatientsData([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!caregiver) {
     return (
@@ -249,7 +309,7 @@ export default function CaregiverProfile() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
-                      <span>Current Assignments ({caregiver.assignedPatients})</span>
+                      <span>Current Assignments ({loading ? '...' : assignedPatientsCount})</span>
                       <Button size="sm" variant="outline" onClick={() => setAssignPatientOpen(true)}>
                         Manage Assignments
                       </Button>
@@ -257,28 +317,31 @@ export default function CaregiverProfile() {
                   </CardHeader>
                   <CardContent>
                     <ScrollArea className="h-[300px]">
-                      <div className="space-y-3">
-                        {assignedPatients.map((patient) => (
-                          <div key={patient.id} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors">
-                            <Avatar className="h-12 w-12">
-                              <AvatarFallback>{patient.initials}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1">
-                              <p className="font-medium">{patient.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                3x/week • Next: Tomorrow 10am
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <div className="flex items-center gap-1 text-sm">
-                                <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                                <span>5.0</span>
+                      {loading ? (
+                        <div className="text-center py-8 text-muted-foreground">
+                          Loading assigned patients...
+                        </div>
+                      ) : assignedPatientsData.length === 0 ? (
+                        <div className="text-center py-8 text-muted-foreground">
+                          No patients currently assigned
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {assignedPatientsData.map((patient) => (
+                            <div key={patient.id} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/50 transition-colors">
+                              <Avatar className="h-12 w-12">
+                                <AvatarFallback>{patient.initials}</AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1">
+                                <p className="font-medium">{patient.name}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  {patient.email}
+                                </p>
                               </div>
-                              <p className="text-xs text-muted-foreground">24 visits</p>
                             </div>
-                          </div>
-                        ))}
-                      </div>
+                          ))}
+                        </div>
+                      )}
                     </ScrollArea>
                   </CardContent>
                 </Card>
@@ -483,7 +546,7 @@ export default function CaregiverProfile() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-semibold">Assigned Patients</h3>
-                <p className="text-sm text-muted-foreground">{caregiver.assignedPatients} active assignments</p>
+                <p className="text-sm text-muted-foreground">{loading ? 'Loading...' : `${assignedPatientsCount} active assignments`}</p>
               </div>
               <Button onClick={() => setAssignPatientOpen(true)}>
                 <Users className="h-4 w-4 mr-2" />
@@ -492,64 +555,39 @@ export default function CaregiverProfile() {
             </div>
 
             <div className="grid gap-4">
-              {assignedPatients.map((patient) => (
-                <Card key={patient.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <Avatar className="h-16 w-16">
-                        <AvatarFallback className="text-lg">{patient.initials}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between mb-3">
-                          <div>
-                            <h4 className="font-semibold text-lg">{patient.name}</h4>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Badge variant="outline">{patient.age} years</Badge>
-                              <Badge className="bg-blue-100 text-blue-700">High Priority</Badge>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                            <span className="font-semibold">5.0</span>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-4 gap-4 mb-4">
-                          <div>
-                            <p className="text-xs text-muted-foreground">Visit Frequency</p>
-                            <p className="font-medium">3x per week</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground">Next Visit</p>
-                            <p className="font-medium">Tomorrow 10:00 AM</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground">Total Visits</p>
-                            <p className="font-medium">24 completed</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground">Patient Rating</p>
-                            <p className="font-medium">5.0 ⭐</p>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" onClick={() => navigate(`/patients/${patient.id}`)}>
-                            View Patient
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            <Calendar className="h-4 w-4 mr-1" />
-                            Modify Schedule
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            Remove Assignment
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
+              {loading ? (
+                <Card>
+                  <CardContent className="p-6 text-center text-muted-foreground">
+                    Loading assigned patients...
                   </CardContent>
                 </Card>
-              ))}
+              ) : assignedPatientsData.length === 0 ? (
+                <Card>
+                  <CardContent className="p-6 text-center text-muted-foreground">
+                    No patients currently assigned
+                  </CardContent>
+                </Card>
+              ) : (
+                assignedPatientsData.map((patient) => (
+                  <Card key={patient.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                        <Avatar className="h-16 w-16">
+                          <AvatarFallback className="text-lg">{patient.initials}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <div className="flex items-start justify-between mb-3">
+                            <div>
+                              <h4 className="font-semibold text-lg">{patient.name}</h4>
+                              <p className="text-sm text-muted-foreground mt-1">{patient.email}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
             </div>
           </TabsContent>
 
@@ -708,7 +746,12 @@ export default function CaregiverProfile() {
 
       <AssignPatientModal
         open={assignPatientOpen}
-        onOpenChange={setAssignPatientOpen}
+        onOpenChange={(open) => {
+          setAssignPatientOpen(open);
+          if (!open) {
+            fetchAssignedPatients(); // Refresh count when modal closes
+          }
+        }}
         caregiverId={caregiver.id}
         caregiverName={caregiver.fullName}
       />
