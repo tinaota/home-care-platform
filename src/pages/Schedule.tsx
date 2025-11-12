@@ -97,7 +97,7 @@ export default function Schedule() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all-caregivers">All Caregivers</SelectItem>
-                  {mockCaregivers.map(c => (
+                  {mockCaregivers.filter(c => c.id && c.id !== '').map(c => (
                     <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                   ))}
                 </SelectContent>
@@ -109,7 +109,7 @@ export default function Schedule() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all-patients">All Patients</SelectItem>
-                  {mockPatients.map(p => (
+                  {mockPatients.filter(p => p.id && p.id !== '').map(p => (
                     <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
                   ))}
                 </SelectContent>
