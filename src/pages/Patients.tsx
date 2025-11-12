@@ -8,8 +8,10 @@ import { PatientCard } from '@/components/patients/PatientCard';
 import { PatientsList } from '@/components/patients/PatientsList';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Patients() {
+  const { user, activeRole } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [careLevelFilter, setCareLevelFilter] = useState('all');
@@ -26,24 +28,60 @@ export default function Patients() {
   });
 
   useEffect(() => {
-    fetchPatients();
-  }, []);
+    if (user) {
+      fetchPatients();
+    }
+  }, [user, activeRole]);
 
   const fetchPatients = async () => {
     try {
       setLoading(true);
 
-      // Fetch patients with their profiles
-      const { data: patientsData, error: patientsError } = await supabase
-        .from('patients')
-        .select(`
-          *,
-          profiles:user_id (
-            full_name,
-            email,
-            avatar_url
-          )
-        `);
+      let patientsData;
+      let patientsError;
+
+      // If caregiver, only fetch assigned patients
+      if (activeRole === 'caregiver') {
+        // First get the patient IDs assigned to this caregiver
+        const { data: assignedPatientIds, error: assignError } = await supabase
+          .from('caregiver_patients')
+          .select('patient_id')
+          .eq('caregiver_id', user?.id)
+          .eq('is_active', true);
+
+        if (assignError) throw assignError;
+
+        const patientIds = assignedPatientIds?.map(a => a.patient_id) || [];
+
+        // Then fetch those patients
+        const { data, error } = await supabase
+          .from('patients')
+          .select(`
+            *,
+            profiles:user_id (
+              full_name,
+              email,
+              avatar_url
+            )
+          `)
+          .in('id', patientIds);
+        patientsData = data;
+        patientsError = error;
+      } else {
+        // Coordinators see all patients
+        const { data, error } = await supabase
+          .from('patients')
+          .select(`
+            *,
+            profiles:user_id (
+              full_name,
+              email,
+              avatar_url
+            )
+          `);
+        patientsData = data;
+        patientsError = error;
+      }
 
       if (patientsError) throw patientsError;
 
