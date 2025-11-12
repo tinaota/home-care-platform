@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
@@ -22,9 +22,10 @@ import {
   Clock,
   Users,
 } from 'lucide-react';
-import { mockPatients } from '@/data/mockPatientsData';
 import { ScheduleVisitModal } from '@/components/patients/ScheduleVisitModal';
 import { EditPatientModal } from '@/components/patients/EditPatientModal';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 export default function PatientProfile() {
   const { patientId } = useParams();
@@ -32,8 +33,123 @@ export default function PatientProfile() {
   const [activeTab, setActiveTab] = useState('overview');
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [patient, setPatient] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  const patient = mockPatients.find((p) => p.id === patientId);
+  useEffect(() => {
+    if (patientId) {
+      fetchPatient();
+    }
+  }, [patientId]);
+
+  const fetchPatient = async () => {
+    try {
+      setLoading(true);
+      
+      // Fetch patient data
+      const { data: patientData, error: patientError } = await supabase
+        .from('patients')
+        .select(`
+          *,
+          profiles:user_id (
+            full_name,
+            email,
+            avatar_url
+          )
+        `)
+        .eq('id', patientId)
+        .single();
+
+      if (patientError) throw patientError;
+
+      // Fetch caregiver assignments
+      const { data: assignmentsData, error: assignmentsError } = await supabase
+        .from('caregiver_patients')
+        .select('caregiver_id, is_active')
+        .eq('patient_id', patientId)
+        .eq('is_active', true);
+
+      if (assignmentsError) throw assignmentsError;
+
+      // Fetch caregiver names
+      let caregiverNames = 'Unassigned';
+      if (assignmentsData && assignmentsData.length > 0) {
+        const caregiverIds = assignmentsData.map(a => a.caregiver_id);
+        const { data: caregiversData, error: caregiversError } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .in('id', caregiverIds);
+        
+        if (!caregiversError && caregiversData) {
+          caregiverNames = caregiversData.map(c => c.full_name).join(', ');
+        }
+      }
+
+      // Transform data
+      const age = patientData.date_of_birth
+        ? new Date().getFullYear() - new Date(patientData.date_of_birth).getFullYear()
+        : 0;
+
+      const initials = patientData.profiles?.full_name
+        ? patientData.profiles.full_name
+            .split(' ')
+            .map((n: string) => n[0])
+            .join('')
+            .toUpperCase()
+        : '??';
+
+      const transformedPatient = {
+        id: patientData.id,
+        user_id: patientData.user_id,
+        full_name: patientData.profiles?.full_name || 'Unknown Patient',
+        date_of_birth: patientData.date_of_birth || '',
+        age: age,
+        gender: 'Other',
+        mrn: `MR-${patientData.id.slice(0, 8)}`,
+        initials: initials,
+        address: patientData.address || '',
+        phone: patientData.phone || '',
+        email: patientData.profiles?.email || '',
+        status: 'active',
+        care_level: 'medium',
+        primary_caregiver_name: caregiverNames,
+        primary_diagnosis: Array.isArray(patientData.medical_conditions) && patientData.medical_conditions.length > 0
+          ? patientData.medical_conditions[0]
+          : '',
+        medical_conditions: Array.isArray(patientData.medical_conditions) ? patientData.medical_conditions : [],
+        allergies: Array.isArray(patientData.allergies) ? patientData.allergies : [],
+        medications: Array.isArray(patientData.medications) ? patientData.medications : [],
+        emergency_contact_name: patientData.emergency_contact_name || '',
+        emergency_contact_phone: patientData.emergency_contact_phone || '',
+        emergency_contact_relationship: '',
+        admission_date: patientData.created_at,
+        total_visits: 0,
+        alert_count: 0,
+        care_plan: patientData.care_plan || '',
+        fall_risk: false,
+        dnr_status: false,
+        notes: [],
+        photo: patientData.profiles?.avatar_url,
+      };
+
+      setPatient(transformedPatient);
+    } catch (error) {
+      console.error('Error fetching patient:', error);
+      toast.error('Failed to load patient profile');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <div className="p-6">
+          <p>Loading patient profile...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   if (!patient) {
     return (
