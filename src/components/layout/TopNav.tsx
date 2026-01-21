@@ -81,7 +81,7 @@ export function TopNav({ onMobileMenuToggle }: TopNavProps) {
 
         <div className="flex items-center gap-2 md:gap-4">
           <RoleSwitcher />
-          
+
           <button className="relative p-2 hover:bg-accent rounded-lg transition-colors">
             <Bell className="h-5 w-5 text-foreground" />
             <span className="absolute top-1 right-1 h-4 w-4 bg-destructive rounded-full text-[10px] text-destructive-foreground flex items-center justify-center">
@@ -112,7 +112,7 @@ export function TopNav({ onMobileMenuToggle }: TopNavProps) {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate('/settings')}>Settings</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                 Logout

@@ -29,17 +29,19 @@ export function SettingsSidebar({ activeSection, onSectionChange, userRole }: Se
   ];
 
   const organizationSettings = [
-    { id: 'general', label: 'General', icon: SettingsIcon },
-    { id: 'care-config', label: 'Care Configuration', icon: FileText },
     { id: 'users-roles', label: 'Users & Roles', icon: Users },
-    { id: 'integrations', label: 'Integrations', icon: Plug },
-    { id: 'security-compliance', label: 'Security & Compliance', icon: Shield },
+    // Commented out until implemented:
+    // { id: 'general', label: 'General', icon: SettingsIcon },
+    // { id: 'care-config', label: 'Care Configuration', icon: FileText },
+    // { id: 'integrations', label: 'Integrations', icon: Plug },
+    // { id: 'security-compliance', label: 'Security & Compliance', icon: Shield },
   ];
 
   const helpSupport = [
-    { id: 'help-center', label: 'Help Center', icon: HelpCircle },
-    { id: 'contact-support', label: 'Contact Support', icon: MessageSquare },
-    { id: 'about', label: 'About CareSync', icon: Info },
+    // Commented out until implemented:
+    // { id: 'help-center', label: 'Help Center', icon: HelpCircle },
+    // { id: 'contact-support', label: 'Contact Support', icon: MessageSquare },
+    // { id: 'about', label: 'About CareSync', icon: Info },
   ];
 
   const allSettings = [
@@ -124,30 +126,32 @@ export function SettingsSidebar({ activeSection, onSectionChange, userRole }: Se
           </div>
         )}
 
-        {/* Help & Support */}
-        <div>
-          <h3 className="text-sm font-semibold text-muted-foreground mb-2">Help & Support</h3>
-          <nav className="space-y-1">
-            {helpSupport.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => onSectionChange(item.id)}
-                  className={cn(
-                    'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors',
-                    activeSection === item.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted text-foreground'
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Help & Support - Only show if there are items */}
+        {helpSupport.length > 0 && (
+          <div>
+            <h3 className="text-sm font-semibold text-muted-foreground mb-2">Help & Support</h3>
+            <nav className="space-y-1">
+              {helpSupport.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => onSectionChange(item.id)}
+                    className={cn(
+                      'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors',
+                      activeSection === item.id
+                        ? 'bg-primary text-primary-foreground'
+                        : 'hover:bg-muted text-foreground'
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        )}
       </div>
     </aside>
   );

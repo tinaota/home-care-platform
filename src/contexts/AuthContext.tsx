@@ -2,6 +2,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User as SupabaseUser, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { User, UserRole, AuthContextType } from '@/types/auth';
+import { useSessionTimeout } from '@/hooks/useSessionTimeout';
+import { toast } from 'sonner';
+import { logAuthEvent } from '@/services/auditLog';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -106,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
-        
+
         // Defer Supabase calls to prevent deadlock
         if (session?.user) {
           setTimeout(() => {
@@ -126,6 +129,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // HIPAA Compliance: Automatic session timeout after 15 minutes of inactivity
+  useSessionTimeout({
+    timeout: 15 * 60 * 1000, // 15 minutes
+    warningTime: 2 * 60 * 1000, // 2 minute warning
+    onTimeout: async () => {
+      if (user) {
+        await logout();
+        toast.error('Session expired', {
+          description: 'You have been logged out due to inactivity for security reasons.',
+        });
+      }
+    },
+    onWarning: () => {
+      // Warning toast is shown by the hook itself
+    },
+  });
+
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -135,7 +155,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (error) {
         console.error('Login error:', error);
+        // HIPAA Audit: Log failed login attempt
+        await logAuthEvent({
+          userEmail: email,
+          action: 'LOGIN_FAILED',
+          success: false,
+          errorMessage: error.message,
+        });
         return false;
+      }
+
+      // HIPAA Audit: Log successful login
+      if (data.user) {
+        await logAuthEvent({
+          userId: data.user.id,
+          userEmail: email,
+          action: 'LOGIN',
+          success: true,
+        });
       }
 
       return !!data.session;
@@ -146,6 +183,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    // HIPAA Audit: Log logout event
+    if (user) {
+      await logAuthEvent({
+        userId: user.id,
+        userEmail: user.email,
+        action: 'LOGOUT',
+        success: true,
+      });
+    }
+
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
@@ -168,7 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             <span className="text-primary-foreground font-bold text-2xl">CS</span>
           </div>
           <p className="text-muted-foreground mb-4">Loading...</p>
-          <button 
+          <button
             onClick={forceSignOut}
             className="text-sm text-muted-foreground hover:text-foreground underline"
           >
@@ -189,10 +236,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      login, 
-      logout, 
+    <AuthContext.Provider value={{
+      user,
+      login,
+      logout,
       isAuthenticated: !!user,
       allRoles,
       activeRole,

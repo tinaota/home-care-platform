@@ -34,6 +34,7 @@ const navigationByRole = {
     { title: 'Vitals', path: '/vitals', icon: Activity },
     { title: 'Documentation', path: '/documentation', icon: FileText },
     { title: 'Reports', path: '/reports', icon: BarChart },
+    { title: 'Users & Roles', path: '/admin/users', icon: Shield },
     { title: 'Messages', path: '/messages', icon: Mail },
     { title: 'Settings', path: '/settings', icon: Settings },
   ],
@@ -45,6 +46,7 @@ const navigationByRole = {
     { title: 'Messages', path: '/messages', icon: Mail },
     { title: 'Training', path: '/training', icon: Book },
     { title: 'Profile', path: '/profile', icon: User },
+    { title: 'Settings', path: '/settings', icon: Settings },
   ],
   patient: [
     { title: 'My Dashboard', path: '/patient/dashboard', icon: Home },

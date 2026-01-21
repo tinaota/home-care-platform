@@ -10,9 +10,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertCircle } from 'lucide-react';
 import { z } from 'zod';
 import logo from '@/assets/caresync-logo.jpg';
+import { PasswordStrength } from '@/components/ui/password-strength';
 
 const emailSchema = z.string().email('Please enter a valid email address');
-const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
+
+// HIPAA Compliance: §164.308(a)(5)(ii)(D) - Strong Password Requirements
+const passwordSchema = z.string()
+  .min(12, 'Password must be at least 12 characters')
+  .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+  .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+  .regex(/[0-9]/, 'Password must contain at least one number')
+  .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character');
 
 export default function Auth() {
   const [email, setEmail] = useState('');
@@ -34,9 +42,9 @@ export default function Auth() {
     // Check if this is a password reset callback FIRST
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const type = hashParams.get('type');
-    
+
     console.log('Auth page loaded, hash type:', type);
-    
+
     if (type === 'recovery') {
       console.log('Password reset mode activated');
       setIsSettingPassword(true);
@@ -169,7 +177,7 @@ export default function Auth() {
 
     try {
       passwordSchema.parse(newPassword);
-      
+
       if (newPassword !== confirmPassword) {
         setError('Passwords do not match');
         setLoading(false);
@@ -207,9 +215,9 @@ export default function Auth() {
       <div className="w-full max-w-md">
         <div className="bg-card rounded-lg shadow-lg p-8">
           <div className="flex flex-col items-center mb-8">
-            <img 
-              src={logo} 
-              alt="CareSync" 
+            <img
+              src={logo}
+              alt="CareSync"
               className="h-16 w-16 rounded-lg mb-4 object-cover"
             />
             <h1 className="text-2xl font-bold text-foreground">Welcome to CareSync</h1>
@@ -229,7 +237,7 @@ export default function Auth() {
             <Alert className="mb-6 bg-green-50 border-green-200">
               <AlertCircle className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-800">
-                {showResetPassword 
+                {showResetPassword
                   ? 'Password reset email sent! Check your inbox for further instructions.'
                   : 'Password updated successfully! You can now login with your new password.'}
               </AlertDescription>
@@ -244,7 +252,7 @@ export default function Auth() {
                   Enter your new password below
                 </p>
               </div>
-              
+
               <form onSubmit={handleUpdatePassword} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="new-password">New Password</Label>
@@ -322,9 +330,9 @@ export default function Auth() {
             </div>
           ) : (
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'login' | 'signup')}>
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-6" aria-label="Authentication options">
+                <TabsTrigger value="login" aria-selected={activeTab === 'login'}>Login</TabsTrigger>
+                <TabsTrigger value="signup" aria-selected={activeTab === 'signup'}>Sign Up</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login">
@@ -334,6 +342,7 @@ export default function Auth() {
                     <Input
                       id="login-email"
                       type="email"
+                      autoComplete="email"
                       placeholder="your.email@example.com"
                       value={email}
                       onChange={(e) => {
@@ -342,6 +351,7 @@ export default function Auth() {
                       }}
                       disabled={loading}
                       required
+                      aria-required="true"
                     />
                   </div>
 
@@ -350,6 +360,7 @@ export default function Auth() {
                     <Input
                       id="login-password"
                       type="password"
+                      autoComplete="current-password"
                       placeholder="Enter your password"
                       value={password}
                       onChange={(e) => {
@@ -358,6 +369,7 @@ export default function Auth() {
                       }}
                       disabled={loading}
                       required
+                      aria-required="true"
                     />
                   </div>
 
@@ -382,6 +394,7 @@ export default function Auth() {
                     <Input
                       id="signup-name"
                       type="text"
+                      autoComplete="name"
                       placeholder="John Doe"
                       value={fullName}
                       onChange={(e) => {
@@ -390,6 +403,7 @@ export default function Auth() {
                       }}
                       disabled={loading}
                       required
+                      aria-required="true"
                     />
                   </div>
 
@@ -398,6 +412,7 @@ export default function Auth() {
                     <Input
                       id="signup-email"
                       type="email"
+                      autoComplete="email"
                       placeholder="your.email@example.com"
                       value={email}
                       onChange={(e) => {
@@ -406,6 +421,7 @@ export default function Auth() {
                       }}
                       disabled={loading}
                       required
+                      aria-required="true"
                     />
                   </div>
 
@@ -414,7 +430,8 @@ export default function Auth() {
                     <Input
                       id="signup-password"
                       type="password"
-                      placeholder="At least 6 characters"
+                      autoComplete="new-password"
+                      placeholder="At least 12 characters with complexity"
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
@@ -422,7 +439,9 @@ export default function Auth() {
                       }}
                       disabled={loading}
                       required
+                      aria-required="true"
                     />
+                    {password && <PasswordStrength password={password} className="mt-2" />}
                   </div>
 
                   <Button type="submit" className="w-full" size="lg" disabled={loading}>
